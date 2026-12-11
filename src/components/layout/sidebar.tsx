@@ -82,14 +82,8 @@ const ownerMenuItems = [
   },
 ];
 
-// Menu cho tất cả (staff cũng thấy Cài đặt nhưng ẩn Báo cáo và Nhân viên)
-const staffBottomItems = [
-  {
-    title: "Cài đặt",
-    href: "/cai-dat",
-    icon: Settings,
-  },
-];
+// Menu cho tất cả (staff ẩn Cài đặt, Báo cáo và Nhân viên)
+const staffBottomItems: typeof ownerMenuItems = [];
 
 interface SidebarProps {
   vaiTro?: VaiTro;
@@ -181,7 +175,7 @@ export function Sidebar({ vaiTro = "staff" }: SidebarProps) {
       </nav>
 
       {/* Bottom menu — phân theo vai trò */}
-      <div className="border-t border-slate-200 p-4">
+      {bottomItems.length > 0 && <div className="border-t border-slate-200 p-4">
         {bottomItems.map((item) => {
           const Icon = item.icon;
 
@@ -205,7 +199,7 @@ export function Sidebar({ vaiTro = "staff" }: SidebarProps) {
             </Link>
           );
         })}
-      </div>
+      </div>}
     </aside>
   );
 }

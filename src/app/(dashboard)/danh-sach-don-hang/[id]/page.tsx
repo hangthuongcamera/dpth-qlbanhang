@@ -95,7 +95,7 @@ export default async function DonHangChiTietPage({ params }: Props) {
         </div>
         <p className="mt-1 text-sm text-slate-500">{customer?.ten_khach_hang ?? "Khách hàng"} · {customer?.ma_khach_hang ?? ""}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid w-full grid-cols-2 gap-2 md:flex md:w-auto md:flex-wrap md:items-center [&>*]:w-full md:[&>*]:w-auto [&>div]:col-span-2 [&>div]:grid [&>div]:grid-cols-2 [&>div]:gap-2 md:[&>div]:flex">
         {(order.trang_thai === "xac_nhan" || order.trang_thai === "dang_thuc_hien") && (!isStaff || isOwnerOfOrder) && (
           <Link href={`/danh-sach-don-hang/${id}/chinh-sua`} className={buttonVariants({ variant: "outline" })}>Chỉnh sửa</Link>
         )}
@@ -112,23 +112,23 @@ export default async function DonHangChiTietPage({ params }: Props) {
         <Link href="/danh-sach-don-hang" className={buttonVariants({ variant: "outline" })}>Quay lại danh sách</Link>
       </div>
     </div>
-    <section className="grid gap-4 rounded-xl border bg-white p-4 md:grid-cols-2 lg:grid-cols-6">
+    <section className="grid grid-cols-2 gap-4 rounded-xl border bg-white p-4 lg:grid-cols-6">
       <div>
         <p className="text-xs text-slate-500">Loại đơn</p>
         <span className={`mt-1 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${typeBadge.badgeClass}`}>
           {typeBadge.label}
         </span>
       </div>
-      <div><p className="text-xs text-slate-500">Ngày đặt</p><p className="mt-1 font-medium">{order.ngay_dat}</p></div>
-      <div><p className="text-xs text-slate-500">Hạn giao</p><p className="mt-1 font-medium">{order.han_giao ?? "—"}</p></div>
       <div>
         <p className="text-xs text-slate-500">Trạng thái đơn</p>
         <span className={`mt-1 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge.badgeClass}`}>
           {statusBadge.label}
         </span>
       </div>
-      <div><p className="text-xs text-slate-500">{order.loai_don_hang === "ban_nhanh" ? "Số điện thoại giao hàng" : "Số điện thoại"}</p><p className="mt-1 font-medium">{order.giao_hang ? order.so_dien_thoai_giao_hang || "—" : order.loai_don_hang === "ban_nhanh" ? "—" : customer?.so_dien_thoai ?? "—"}</p></div>
-      <div className="md:col-span-2 lg:col-span-3"><p className="text-xs text-slate-500">Địa chỉ giao hàng</p><p className="mt-1 font-medium">{order.giao_hang ? order.dia_chi_giao_hang || "—" : order.loai_don_hang === "ban_nhanh" ? "Không giao hàng" : order.dia_chi_giao_hang || customer?.dia_chi || "—"}</p></div>
+      <div><p className="text-xs text-slate-500">Ngày đặt</p><p className="mt-1 font-medium">{order.ngay_dat}</p></div>
+      <div><p className="text-xs text-slate-500">Hạn giao</p><p className="mt-1 font-medium">{order.han_giao ?? "—"}</p></div>
+      <div className="col-span-2 md:col-span-1"><p className="text-xs text-slate-500">{order.loai_don_hang === "ban_nhanh" ? "Số điện thoại giao hàng" : "Số điện thoại"}</p><p className="mt-1 font-medium">{order.giao_hang ? order.so_dien_thoai_giao_hang || "—" : order.loai_don_hang === "ban_nhanh" ? "—" : customer?.so_dien_thoai ?? "—"}</p></div>
+      <div className="col-span-2 lg:col-span-3"><p className="text-xs text-slate-500">Địa chỉ giao hàng</p><p className="mt-1 font-medium">{order.giao_hang ? order.dia_chi_giao_hang || "—" : order.loai_don_hang === "ban_nhanh" ? "Không giao hàng" : order.dia_chi_giao_hang || customer?.dia_chi || "—"}</p></div>
     </section>
     <section className="rounded-xl border bg-white overflow-hidden">
       {/* Desktop Table View */}
@@ -213,7 +213,12 @@ export default async function DonHangChiTietPage({ params }: Props) {
       </div>
     </section>
 
-    <section className="ml-auto grid max-w-sm gap-1 rounded-xl border bg-white p-4 text-right text-sm"><p>Tạm tính: {formatCurrency(Number(order.tam_tinh))}</p><p>Giảm giá: −{formatCurrency(Number(order.giam_gia))}</p><p>Phí vận chuyển: {formatCurrency(Number(order.phi_van_chuyen))}</p><p className="pt-2 text-lg font-semibold">Tổng tiền: {formatCurrency(Number(order.tong_tien))}</p></section>
+    <section className="grid w-full gap-1.5 rounded-xl border bg-white p-4 text-sm md:ml-auto md:max-w-sm">
+      <div className="flex justify-between gap-4"><span className="text-slate-600">Tạm tính</span><span>{formatCurrency(Number(order.tam_tinh))}</span></div>
+      <div className="flex justify-between gap-4"><span className="text-slate-600">Giảm giá</span><span>−{formatCurrency(Number(order.giam_gia))}</span></div>
+      <div className="flex justify-between gap-4"><span className="text-slate-600">Phí vận chuyển</span><span>{formatCurrency(Number(order.phi_van_chuyen))}</span></div>
+      <div className="flex justify-between gap-4 border-t border-slate-100 pt-2 text-base font-semibold md:text-lg"><span>Tổng tiền</span><span>{formatCurrency(Number(order.tong_tien))}</span></div>
+    </section>
     <section className="grid gap-2 rounded-xl border bg-white p-4 md:grid-cols-3"><div><p className="text-xs text-slate-500">Đã thanh toán</p><p className="mt-1 font-medium">{formatCurrency(paidAmount)}</p></div><div><p className="text-xs text-slate-500">Còn phải thu</p><p className="mt-1 font-medium">{formatCurrency(remainingAmount)}</p></div><div><p className="text-xs text-slate-500">Trạng thái thanh toán</p><p className="mt-1 font-medium">{paymentStatus}</p></div></section>
 
     {paymentHistory.length > 0 && (

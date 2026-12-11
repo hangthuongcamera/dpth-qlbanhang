@@ -76,9 +76,7 @@ const ownerBottomItems = [
   { title: "Cài đặt", href: "/cai-dat", icon: Settings },
 ];
 
-const staffBottomItems = [
-  { title: "Cài đặt", href: "/cai-dat", icon: Settings },
-];
+const staffBottomItems: typeof ownerBottomItems = [];
 
 interface MobileSidebarProps {
   open: boolean;
@@ -114,7 +112,7 @@ export function MobileSidebar({
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="left" className="app-mobile-menu w-72 bg-white p-0 text-slate-700 [&_[data-slot=sheet-close]]:text-slate-500 [&_[data-slot=sheet-close]]:hover:bg-slate-100">
+        <SheetContent side="left" className="app-mobile-menu w-[min(18rem,calc(100vw-2.5rem))] bg-white p-0 text-slate-700 [&_[data-slot=sheet-close]]:text-slate-500 [&_[data-slot=sheet-close]]:hover:bg-slate-100">
           <SheetHeader className="border-b border-slate-200 bg-slate-50 px-6 py-4 text-left text-slate-900">
             <SheetTitle className="text-left text-slate-900">
               <div className="text-lg font-bold text-primary">
@@ -151,7 +149,7 @@ export function MobileSidebar({
                         {item.children.map((child) => {
                           const childActive = pathname === child.href || pathname.startsWith(`${child.href}/`);
                           return (
-                          <Link key={child.href} href={child.href} target={child.href === "/ban-nhanh" ? "_blank" : undefined} rel={child.href === "/ban-nhanh" ? "noopener noreferrer" : undefined} onClick={handleNavigate} className={`block rounded-md px-3 py-2 text-sm transition ${childActive ? "bg-primary/10 font-medium text-primary" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"}`}>
+                          <Link key={child.href} href={child.href} onClick={handleNavigate} className={`flex min-h-10 items-center rounded-md px-3 py-2 text-sm transition ${childActive ? "bg-primary/10 font-medium text-primary" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"}`}>
                               {child.title}
                             </Link>
                           );
@@ -185,7 +183,7 @@ export function MobileSidebar({
             })}
           </nav>
 
-          <div className="border-t border-slate-200 p-4">
+          {bottomItems.length > 0 && <div className="border-t border-slate-200 p-4">
             {bottomItems.map((item) => {
               const Icon = item.icon;
 
@@ -210,7 +208,7 @@ export function MobileSidebar({
                 </Link>
               );
             })}
-          </div>
+          </div>}
 
           <div className="border-t border-slate-200 px-4 py-4 space-y-2">
             <div className="flex items-center gap-3 px-3 pb-1 text-slate-700">

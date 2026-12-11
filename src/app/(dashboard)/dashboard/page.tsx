@@ -114,7 +114,31 @@ export default async function DashboardPage() {
         {!isStaff && (
           <article className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <h2 className="font-semibold text-slate-900">Doanh số 7 ngày</h2>
-            <div className="mt-5 overflow-hidden"><svg role="img" aria-label="Biểu đồ doanh số 7 ngày" viewBox={"0 0 " + width + " " + height} className="dashboard-sales-chart h-56 w-full">
+            <div className="mt-4 space-y-2.5 md:hidden">
+              {days.map((day) => {
+                const value = byDay.get(day) ?? 0;
+                const widthPercent = value > 0 ? Math.max(4, (value / max) * 100) : 0;
+                const isToday = day === today;
+                return (
+                  <div key={day} className="grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-2.5 text-xs">
+                    <span className={isToday ? "font-semibold text-primary" : "text-slate-500"}>{shortDate(day)}</span>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${widthPercent}%`,
+                          backgroundColor: isToday ? "var(--brand-orange)" : "#cbd5e1",
+                        }}
+                      />
+                    </div>
+                    <span className={`min-w-20 text-right font-medium ${isToday ? "font-semibold text-slate-900" : "text-slate-700"}`}>
+                      {formatCurrency(value)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-5 hidden overflow-hidden md:block"><svg role="img" aria-label="Biểu đồ doanh số 7 ngày" viewBox={"0 0 " + width + " " + height} className="dashboard-sales-chart h-56 w-full">
               <line x1="0" y1={height - 28} x2={width} y2={height - 28} stroke="#e2e8f0" />
               {days.map((day, index) => { const value = byDay.get(day) ?? 0; const barHeight = value ? Math.max(8, (height - 62) * value / max) : 3; const x = gap + index * (bar + gap); const y = height - 29 - barHeight; return <g key={day}><title>{shortDate(day) + ": " + formatCurrency(value)}</title><rect x={x} y={y} width={bar} height={barHeight} rx="6" fill={day === today ? "var(--brand-orange)" : "#e2e8f0"} /><text x={x + bar / 2} y={height - 8} textAnchor="middle" fill="#64748b" fontSize="12">{shortDate(day)}</text></g>; })}
             </svg></div>
@@ -122,7 +146,16 @@ export default async function DashboardPage() {
         )}
         <article className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center gap-2"><Package aria-hidden="true" className="h-5 w-5 text-slate-500" /><h2 className="font-semibold text-slate-900">10 đơn hàng mới nhất</h2></div>
-          {recentOrders.length === 0 ? <p className="py-10 text-center text-sm text-slate-500">Chưa có đơn hàng.</p> : <ul className="mt-4 divide-y divide-slate-100">{recentOrders.map((order) => <li key={order.id} className="flex min-w-0 items-center gap-1 py-3 text-xs"><Link title={order.ma_don_hang} href={"/danh-sach-don-hang/" + order.id} className="w-[8.5rem] shrink-0 truncate text-xs font-medium text-primary hover:underline">{order.ma_don_hang}</Link><span title={customers.get(order.khach_hang_id ?? "") ?? "Khách lẻ"} className="min-w-0 flex-1 truncate text-slate-700">{customers.get(order.khach_hang_id ?? "") ?? "Khách lẻ"}</span><span className="w-10 shrink-0 text-slate-500">{shortDate(order.ngay_dat)}</span><span className="w-[4.5rem] shrink-0 text-right font-semibold text-slate-900">{formatCurrency(Number(order.tong_tien))}</span></li>)}</ul>}
+          {recentOrders.length === 0 ? <p className="py-10 text-center text-sm text-slate-500">Chưa có đơn hàng.</p> : <ul className="mt-4 divide-y divide-slate-100">{recentOrders.map((order) => <li key={order.id} className="flex min-w-0 flex-col gap-1 py-3 md:flex-row md:items-center md:gap-2 md:text-xs">
+            <div className="flex min-w-0 items-center justify-between gap-2 md:contents">
+              <Link title={order.ma_don_hang} href={"/danh-sach-don-hang/" + order.id} className="truncate text-sm font-medium text-primary hover:underline md:w-[8.5rem] md:shrink-0 md:text-xs">{order.ma_don_hang}</Link>
+              <span className="shrink-0 text-right text-sm font-semibold text-slate-900 md:order-4 md:w-[5.5rem] md:text-xs">{formatCurrency(Number(order.tong_tien))}</span>
+            </div>
+            <div className="flex min-w-0 items-center justify-between gap-2 text-xs md:contents">
+              <span title={customers.get(order.khach_hang_id ?? "") ?? "Khách lẻ"} className="min-w-0 flex-1 truncate text-slate-600 md:order-2 md:text-slate-700">{customers.get(order.khach_hang_id ?? "") ?? "Khách lẻ"}</span>
+              <span className="shrink-0 text-slate-400 md:order-3 md:w-11 md:text-slate-500">{shortDate(order.ngay_dat)}</span>
+            </div>
+          </li>)}</ul>}
         </article>
       </section>
     </main>

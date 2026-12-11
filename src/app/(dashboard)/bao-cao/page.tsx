@@ -192,12 +192,12 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
   return (
     <main className="space-y-4 md:space-y-6 app-page">
       {/* Thanh chuyển đổi Tab Báo cáo */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-3" role="tablist" aria-label="Loại báo cáo">
+      <div className="grid grid-cols-2 gap-2 border-b border-slate-200 pb-3 md:flex md:items-center" role="tablist" aria-label="Loại báo cáo">
         <Link
           href={`/bao-cao?fromDate=${fromDate}&toDate=${toDate}&tab=doanh-thu`}
           role="tab"
           aria-selected={currentTab === "doanh-thu"}
-          className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+          className={`flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-center text-sm font-semibold transition md:px-4 ${
             currentTab === "doanh-thu"
               ? "bg-primary text-primary-foreground shadow-sm"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -209,7 +209,7 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
           href={`/bao-cao?fromDate=${fromDate}&toDate=${toDate}&tab=loi-nhuan`}
           role="tab"
           aria-selected={currentTab === "loi-nhuan"}
-          className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+          className={`flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-center text-sm font-semibold transition md:px-4 ${
             currentTab === "loi-nhuan"
               ? "bg-primary text-primary-foreground shadow-sm"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -220,17 +220,17 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
       </div>
 
       {/* Form bộ lọc thời gian */}
-      <form method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <form method="get" className="grid grid-cols-2 items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:flex md:flex-wrap">
         <input type="hidden" name="tab" value={currentTab} />
-        <label className="grid gap-1 text-sm text-slate-600 font-medium">
+        <label className="grid min-w-0 gap-1 text-sm text-slate-600 font-medium">
           Từ ngày
-          <input type="date" name="fromDate" defaultValue={fromDate} max={toDate} className="h-10 rounded-lg border border-slate-300 px-3 py-2 text-slate-900" />
+          <input type="date" name="fromDate" defaultValue={fromDate} max={toDate} className="h-10 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900" />
         </label>
-        <label className="grid gap-1 text-sm text-slate-600 font-medium">
+        <label className="grid min-w-0 gap-1 text-sm text-slate-600 font-medium">
           Đến ngày
-          <input type="date" name="toDate" defaultValue={toDate} min={fromDate} max={today} className="h-10 rounded-lg border border-slate-300 px-3 py-2 text-slate-900" />
+          <input type="date" name="toDate" defaultValue={toDate} min={fromDate} max={today} className="h-10 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900" />
         </label>
-        <button type="submit" className="h-10 rounded-lg bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/90 transition">
+        <button type="submit" className="col-span-2 h-10 w-full rounded-lg bg-primary px-5 font-medium text-primary-foreground transition hover:bg-primary/90 md:col-span-1 md:w-auto">
           Xem báo cáo
         </button>
       </form>
@@ -279,31 +279,54 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
             {bestSellers.length === 0 ? (
               <p className="py-12 text-center text-sm text-slate-500">Chưa có mặt hàng được bán trong khoảng thời gian này.</p>
             ) : (
-              <div className="mt-4 overflow-x-auto">
-                <table className="app-data-table app-data-table--compact w-full min-w-[420px] text-left text-sm">
-                  <thead className="border-b border-slate-200 text-xs text-slate-500 font-semibold bg-slate-50">
-                    <tr>
-                      <th className="py-2.5 px-3">#</th>
-                      <th className="py-2.5 px-3">Mặt hàng</th>
-                      <th className="py-2.5 px-3 text-right">Đã bán</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {bestSellers.map((item, index) => (
-                      <tr key={item.key} className="hover:bg-slate-50">
-                        <td className="py-3 px-3 text-slate-400">{index + 1}</td>
-                        <td className="py-3 px-3">
+              <>
+                <div className="mt-4 divide-y divide-slate-100 md:hidden">
+                  {bestSellers.map((item, index) => (
+                    <div key={item.key} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                      <div className="flex min-w-0 gap-2.5">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+                          {index + 1}
+                        </span>
+                        <div className="min-w-0">
                           <div className="font-medium text-slate-800">{item.product?.ten_san_pham ?? "Sản phẩm đã xóa"}</div>
-                          <div className="text-xs text-slate-500">
+                          <div className="mt-0.5 text-xs text-slate-500">
                             {item.variant ? [item.variant.ma_sku, attributes(item.variant.thuoc_tinh)].filter(Boolean).join(" · ") : item.product?.ma_san_pham}
                           </div>
-                        </td>
-                        <td className="py-3 px-3 text-right font-semibold text-slate-900">{item.quantity.toLocaleString("vi-VN")}</td>
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <span className="block text-xs text-slate-400">Đã bán</span>
+                        <strong className="text-sm font-semibold text-slate-900">{item.quantity.toLocaleString("vi-VN")}</strong>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 hidden overflow-x-auto md:block">
+                  <table className="app-data-table app-data-table--compact w-full min-w-[420px] text-left text-sm">
+                    <thead className="border-b border-slate-200 text-xs text-slate-500 font-semibold bg-slate-50">
+                      <tr>
+                        <th className="py-2.5 px-3">#</th>
+                        <th className="py-2.5 px-3">Mặt hàng</th>
+                        <th className="py-2.5 px-3 text-right">Đã bán</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {bestSellers.map((item, index) => (
+                        <tr key={item.key} className="hover:bg-slate-50">
+                          <td className="py-3 px-3 text-slate-400">{index + 1}</td>
+                          <td className="py-3 px-3">
+                            <div className="font-medium text-slate-800">{item.product?.ten_san_pham ?? "Sản phẩm đã xóa"}</div>
+                            <div className="text-xs text-slate-500">
+                              {item.variant ? [item.variant.ma_sku, attributes(item.variant.thuoc_tinh)].filter(Boolean).join(" · ") : item.product?.ma_san_pham}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 text-right font-semibold text-slate-900">{item.quantity.toLocaleString("vi-VN")}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </article>
         </section>
@@ -401,37 +424,74 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
               {mostProfitable.length === 0 ? (
                 <p className="py-12 text-center text-sm text-slate-500">Chưa có sản phẩm trong khoảng thời gian này.</p>
               ) : (
-                <div className="mt-4 overflow-x-auto">
-                  <table className="app-data-table app-data-table--compact w-full min-w-[500px] text-left text-sm">
-                    <thead className="border-b border-slate-200 text-xs text-slate-500 font-semibold bg-slate-50">
-                      <tr>
-                        <th className="py-2.5 px-3">#</th>
-                        <th className="py-2.5 px-3">Mặt hàng</th>
-                        <th className="py-2.5 px-3 text-right">Số lượng</th>
-                        <th className="py-2.5 px-3 text-right">Doanh thu</th>
-                        <th className="py-2.5 px-3 text-right">Lợi nhuận</th>
-                        <th className="py-2.5 px-3 text-right">Tỷ suất</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {mostProfitable.map((item, index) => (
-                        <tr key={item.key} className="hover:bg-slate-50">
-                          <td className="py-3 px-3 text-slate-400">{index + 1}</td>
-                          <td className="py-3 px-3">
+                <>
+                  <div className="mt-4 space-y-3 md:hidden">
+                    {mostProfitable.map((item, index) => (
+                      <div key={item.key} className="space-y-2 rounded-lg border border-slate-100 p-3">
+                        <div className="flex items-start gap-2.5">
+                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+                            {index + 1}
+                          </span>
+                          <div className="min-w-0 flex-1">
                             <div className="font-medium text-slate-800">{item.product?.ten_san_pham ?? "Sản phẩm đã xóa"}</div>
-                            <div className="text-xs text-slate-500">
+                            <div className="mt-0.5 text-xs text-slate-500">
                               {item.variant ? [item.variant.ma_sku, attributes(item.variant.thuoc_tinh)].filter(Boolean).join(" · ") : item.product?.ma_san_pham}
                             </div>
-                          </td>
-                          <td className="py-3 px-3 text-right font-medium text-slate-700">{item.quantity.toLocaleString("vi-VN")}</td>
-                          <td className="py-3 px-3 text-right text-slate-600">{formatCurrency(item.revenue)}</td>
-                          <td className="py-3 px-3 text-right font-semibold text-emerald-600">{formatCurrency(item.profit)}</td>
-                          <td className="py-3 px-3 text-right font-medium text-slate-800">{item.margin.toFixed(1)}%</td>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-50 p-2.5 text-xs">
+                          <div>
+                            <span className="block text-slate-500">Số lượng</span>
+                            <strong className="mt-0.5 block text-slate-800">{item.quantity.toLocaleString("vi-VN")}</strong>
+                          </div>
+                          <div className="text-right">
+                            <span className="block text-slate-500">Doanh thu</span>
+                            <strong className="mt-0.5 block text-slate-800">{formatCurrency(item.revenue)}</strong>
+                          </div>
+                          <div>
+                            <span className="block text-slate-500">Lợi nhuận</span>
+                            <strong className="mt-0.5 block text-emerald-600">{formatCurrency(item.profit)}</strong>
+                          </div>
+                          <div className="text-right">
+                            <span className="block text-slate-500">Tỷ suất</span>
+                            <strong className="mt-0.5 block text-slate-800">{item.margin.toFixed(1)}%</strong>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 hidden overflow-x-auto md:block">
+                    <table className="app-data-table app-data-table--compact w-full min-w-[500px] text-left text-sm">
+                      <thead className="border-b border-slate-200 text-xs text-slate-500 font-semibold bg-slate-50">
+                        <tr>
+                          <th className="py-2.5 px-3">#</th>
+                          <th className="py-2.5 px-3">Mặt hàng</th>
+                          <th className="py-2.5 px-3 text-right">Số lượng</th>
+                          <th className="py-2.5 px-3 text-right">Doanh thu</th>
+                          <th className="py-2.5 px-3 text-right">Lợi nhuận</th>
+                          <th className="py-2.5 px-3 text-right">Tỷ suất</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {mostProfitable.map((item, index) => (
+                          <tr key={item.key} className="hover:bg-slate-50">
+                            <td className="py-3 px-3 text-slate-400">{index + 1}</td>
+                            <td className="py-3 px-3">
+                              <div className="font-medium text-slate-800">{item.product?.ten_san_pham ?? "Sản phẩm đã xóa"}</div>
+                              <div className="text-xs text-slate-500">
+                                {item.variant ? [item.variant.ma_sku, attributes(item.variant.thuoc_tinh)].filter(Boolean).join(" · ") : item.product?.ma_san_pham}
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 text-right font-medium text-slate-700">{item.quantity.toLocaleString("vi-VN")}</td>
+                            <td className="py-3 px-3 text-right text-slate-600">{formatCurrency(item.revenue)}</td>
+                            <td className="py-3 px-3 text-right font-semibold text-emerald-600">{formatCurrency(item.profit)}</td>
+                            <td className="py-3 px-3 text-right font-medium text-slate-800">{item.margin.toFixed(1)}%</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </article>
           </div>

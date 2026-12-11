@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ListPagination } from "@/components/ui/list-pagination";
 import { capNhatGiaBanMacDinh } from "@/lib/supabase/san-pham-actions";
 import { luuGiaNhomKhachHang, type NhomKhachHang } from "@/lib/supabase/nhom-khach-hang-actions";
 import { normalizeVietnameseSearch } from "@/lib/search/normalize-vietnamese";
@@ -204,11 +205,6 @@ export function BangGiaNhomManager({ products, groups, selectedGroupId }: { prod
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
   const visibleProducts = filteredProducts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const firstProduct = filteredProducts.length ? (currentPage - 1) * pageSize + 1 : 0;
-  const lastProduct = Math.min(currentPage * pageSize, filteredProducts.length);
-  const pageNumbers = Array.from(new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]))
-    .filter((page) => page >= 1 && page <= totalPages)
-    .sort((first, second) => first - second);
 
   return <div className="min-w-0 space-y-4 app-page">
     <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] md:items-end">
@@ -303,18 +299,16 @@ export function BangGiaNhomManager({ products, groups, selectedGroupId }: { prod
       </table>
     </div>
 
-    {filteredProducts.length > 0 && <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 md:flex-row md:items-center md:justify-between">
-      <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500">
-        <span>Hiển thị {firstProduct}–{lastProduct} trong {filteredProducts.length} sản phẩm</span>
-        <label className="flex items-center gap-2">Số dòng
-          <span className="relative"><select value={pageSize} onChange={(event) => void changePageSize(Number(event.target.value))} className="h-9 appearance-none rounded-md border border-slate-200 bg-white py-1 pl-3 pr-8 text-sm text-slate-700">{[10, 20, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}</select><ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /></span>
-        </label>
-      </div>
-      <div className="flex flex-wrap items-center gap-1">
-        <Button type="button" variant="outline" size="md" disabled={currentPage <= 1} onClick={() => void goToPage(currentPage - 1)}>Trước</Button>
-        {pageNumbers.map((page) => <Button key={page} type="button" size="md" variant={page === currentPage ? "default" : "outline"} aria-current={page === currentPage ? "page" : undefined} onClick={() => void goToPage(page)}>{page}</Button>)}
-        <Button type="button" variant="outline" size="md" disabled={currentPage >= totalPages} onClick={() => void goToPage(currentPage + 1)}>Sau</Button>
-      </div>
-    </div>}
+    {filteredProducts.length > 0 && (
+      <ListPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={filteredProducts.length}
+        pageSize={pageSize}
+        itemLabel="sản phẩm"
+        onPageChange={(page) => void goToPage(page)}
+        onPageSizeChange={(size) => void changePageSize(size)}
+      />
+    )}
   </div>;
 }

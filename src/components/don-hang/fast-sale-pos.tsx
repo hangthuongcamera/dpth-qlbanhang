@@ -2,6 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { OrderCreateForm } from "@/components/don-hang/order-create-form";
 import { OrderNotificationToast } from "@/components/don-hang/order-notification-toast";
 
@@ -52,6 +61,7 @@ function FastSaleTabPanel({ tab, activeId, customers, products, groups, prices, 
 export function FastSalePos({ customers, products, groups, prices }: { customers: Customer[]; products: Product[]; groups: Group[]; prices: Record<string, number> }) {
   const [tabs, setTabs] = useState<SaleTab[]>(() => [newTab(1)]);
   const [activeId, setActiveId] = useState(1);
+  const [tabToClose, setTabToClose] = useState<SaleTab | null>(null);
   const nextId = useRef(2);
 
   const updateDirty = useCallback((id: number, dirty: boolean) => {
@@ -85,7 +95,10 @@ export function FastSalePos({ customers, products, groups, prices }: { customers
   function closeTab(id: number, force = false) {
     const tab = tabs.find((item) => item.id === id);
     if (!tab) return;
-    if (!force && tab.dirty && !window.confirm(`Đơn ${tab.title} đang có thông tin chưa thanh toán. Bạn có muốn đóng và bỏ đơn này không?`)) return;
+    if (!force && tab.dirty) {
+      setTabToClose(tab);
+      return;
+    }
 
     if (tabs.length === 1) {
       const fresh = newTab(nextId.current++);
@@ -109,15 +122,15 @@ export function FastSalePos({ customers, products, groups, prices }: { customers
   const tabsHeader = <div role="tablist" aria-label="Các đơn bán nhanh" className="flex h-full min-w-0 flex-1 items-stretch gap-2 overflow-x-auto">
     {tabs.map((tab) => (
       <div key={tab.id} role="presentation" className={`flex shrink-0 items-center border ${activeId === tab.id ? "h-full overflow-hidden rounded-none border-white bg-white text-slate-800" : "self-center rounded-lg border-white/30 bg-white/10 text-primary-foreground"}`}>
-        <button type="button" id={`pos-tab-${tab.id}`} role="tab" aria-selected={activeId === tab.id} aria-controls={`pos-panel-${tab.id}`} onClick={() => setActiveId(tab.id)} className="max-w-52 truncate px-3 py-2 text-sm font-medium">
+        <button type="button" id={`pos-tab-${tab.id}`} role="tab" aria-selected={activeId === tab.id} aria-controls={`pos-panel-${tab.id}`} onClick={() => setActiveId(tab.id)} className="max-w-36 truncate px-2.5 py-2 text-sm font-medium md:max-w-52 md:px-3">
           {tab.title}
         </button>
-        <button type="button" onClick={() => closeTab(tab.id)} aria-label={`Đóng đơn ${tab.title}`} className={`mr-1 rounded-md p-1.5 transition ${activeId === tab.id ? "text-slate-400 hover:bg-slate-100 hover:text-slate-700" : "text-primary-foreground/70 hover:bg-white/15 hover:text-primary-foreground"}`}>
+        <button type="button" onClick={() => closeTab(tab.id)} aria-label={`Đóng đơn ${tab.title}`} className={`mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md transition ${activeId === tab.id ? "text-slate-400 hover:bg-slate-100 hover:text-slate-700" : "text-primary-foreground/70 hover:bg-white/15 hover:text-primary-foreground"}`}>
           <X className="h-4 w-4" />
         </button>
       </div>
     ))}
-    <button type="button" onClick={addTab} aria-label="Tạo đơn mới" title="Tạo đơn mới" className="inline-flex h-9 w-9 shrink-0 self-center items-center justify-center rounded-lg text-primary-foreground transition hover:bg-white/15">
+    <button type="button" onClick={addTab} aria-label="Tạo đơn mới" title="Tạo đơn mới" className="inline-flex h-10 w-10 shrink-0 self-center items-center justify-center rounded-lg text-primary-foreground transition hover:bg-white/15 lg:h-9 lg:w-9">
       <Plus className="h-5 w-5" />
     </button>
   </div>;
@@ -128,6 +141,32 @@ export function FastSalePos({ customers, products, groups, prices }: { customers
       {tabs.map((tab) => (
         <FastSaleTabPanel key={tab.id} tab={tab} activeId={activeId} customers={customers} products={products} groups={groups} prices={prices} tabsHeader={activeId === tab.id ? tabsHeader : null} onCustomerChange={updateCustomerTitle} onDirtyChange={updateDirty} onComplete={completeTab} />
       ))}
+
+      <Dialog open={Boolean(tabToClose)} onOpenChange={(open) => { if (!open) setTabToClose(null); }}>
+        <DialogContent className="md:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Đóng đơn {tabToClose?.title}?</DialogTitle>
+            <DialogDescription>
+              Đơn này đang có thông tin chưa thanh toán. Bạn có chắc muốn đóng và bỏ đơn này không?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setTabToClose(null)}>
+              Giữ lại đơn
+            </Button>
+            <Button
+              type="button"
+              className="bg-red-600 text-white hover:bg-red-700"
+              onClick={() => {
+                if (tabToClose) closeTab(tabToClose.id, true);
+                setTabToClose(null);
+              }}
+            >
+              Đóng và bỏ đơn
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

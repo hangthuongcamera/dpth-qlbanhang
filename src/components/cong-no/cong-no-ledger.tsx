@@ -4,6 +4,8 @@ import { formatCurrency } from "@/types/don-hang";
 
 import { useMemo, useState } from "react";
 import { Download, Printer } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ListPagination } from "@/components/ui/list-pagination";
 
 export type DebtTransaction = { id: string; ngay_giao_dich: string; created_at: string; ma_tham_chieu: string; loai_giao_dich: string; so_tien: number; ghi_chu: string };
 export type DebtLedgerCustomer = { ma_khach_hang: string; ten_khach_hang: string; so_dien_thoai: string; han_muc_cong_no: number; cong_no_hien_tai: number; han_muc_cong_no_con_lai: number };
@@ -44,9 +46,57 @@ export function CongNoLedger({ customer, transactions }: { customer: DebtLedgerC
     <div className={`rounded-lg border px-4 py-3 text-sm ${balanceMatches ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"}`}>
       {balanceMatches ? <>Đã đối chiếu: tổng phát sinh trong sổ ({formatCurrency(ledgerBalance)}) khớp dư nợ trên bảng tổng hợp.</> : <>Chưa khớp dữ liệu: tổng phát sinh trong sổ là {formatCurrency(ledgerBalance)}, còn dư nợ trên bảng tổng hợp là {formatCurrency(customer.cong_no_hien_tai)} (lệch {formatCurrency(ledgerBalance - customer.cong_no_hien_tai)}).</>}
     </div>
-    <div className="flex flex-col gap-3 rounded-xl border bg-white p-4 md:flex-row md:items-end md:justify-between"><div className="flex flex-wrap items-end gap-3"><label className="text-sm text-slate-600">Từ ngày<input type="date" value={from} max={to} onChange={e=>{setFrom(e.target.value);setPage(1)}} className="mt-1 block h-10 rounded-md border px-3"/></label><label className="text-sm text-slate-600">Đến ngày<input type="date" value={to} min={from} onChange={e=>{setTo(e.target.value);setPage(1)}} className="mt-1 block h-10 rounded-md border px-3"/></label><p className="text-sm">Dư đầu kỳ: <b>{formatCurrency(opening)}</b><br/>Dư cuối kỳ: <b>{formatCurrency(closing)}</b></p></div><div className="flex gap-2"><button onClick={exportExcel} className="inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm"><Download className="h-4 w-4"/>Xuất Excel</button><button onClick={()=>window.print()} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-3 text-sm text-white"><Printer className="h-4 w-4"/>In / PDF A4</button></div></div>
-    <div className="app-data-table-shell overflow-x-auto rounded-xl border bg-white"><table className="app-data-table w-full min-w-[850px] text-left text-sm"><thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Ngày</th><th className="px-4 py-3">Mã đơn / phiếu thu</th><th className="px-4 py-3">Loại phát sinh</th><th className="px-4 py-3 text-right">Tăng nợ</th><th className="px-4 py-3 text-right">Giảm nợ</th><th className="px-4 py-3 text-right">Dư nợ sau giao dịch</th><th className="px-4 py-3">Ghi chú</th></tr></thead><tbody className="divide-y">{visible.map(t=><tr key={t.id}><td className="whitespace-nowrap px-4 py-3">{transactionLabel(t.ngay_giao_dich)}</td><td className="px-4 py-3 font-medium">{t.ma_tham_chieu}</td><td className="px-4 py-3">{typeLabel(t.loai_giao_dich)}</td><td className="px-4 py-3 text-right">{t.so_tien>0?formatCurrency(t.so_tien):"—"}</td><td className="px-4 py-3 text-right">{t.so_tien<0?formatCurrency(Math.abs(t.so_tien)):"—"}</td><td className="px-4 py-3 text-right font-medium">{formatCurrency(t.balance)}</td><td className="px-4 py-3">{t.ghi_chu||"—"}</td></tr>)}{!visible.length&&<tr><td colSpan={7} className="px-4 py-12 text-center text-slate-500">Không có giao dịch trong kỳ đối soát.</td></tr>}</tbody></table></div>
-    {lines.length>pageSize&&<div className="flex justify-end gap-3 text-sm"><button disabled={page<=1} onClick={()=>setPage(page-1)} className="rounded border px-3 py-2 disabled:opacity-40">Trước</button><span className="py-2">Trang {page}/{pages}</span><button disabled={page>=pages} onClick={()=>setPage(page+1)} className="rounded border px-3 py-2 disabled:opacity-40">Sau</button></div>}
+    <div className="flex flex-col gap-3 rounded-xl border bg-white p-4 md:flex-row md:items-end md:justify-between">
+      <div className="grid grid-cols-2 items-end gap-3 md:flex md:flex-wrap">
+        <label className="min-w-0 text-sm text-slate-600">Từ ngày<input type="date" value={from} max={to} onChange={e=>{setFrom(e.target.value);setPage(1)}} className="mt-1 block h-10 w-full rounded-md border px-3"/></label>
+        <label className="min-w-0 text-sm text-slate-600">Đến ngày<input type="date" value={to} min={from} onChange={e=>{setTo(e.target.value);setPage(1)}} className="mt-1 block h-10 w-full rounded-md border px-3"/></label>
+        <p className="col-span-2 text-sm md:col-span-1">Dư đầu kỳ: <b>{formatCurrency(opening)}</b><br/>Dư cuối kỳ: <b>{formatCurrency(closing)}</b></p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 md:flex">
+        <Button type="button" variant="outline" onClick={exportExcel} className="w-full md:w-auto"><Download className="h-4 w-4"/>Xuất Excel</Button>
+        <Button type="button" onClick={()=>window.print()} className="w-full md:w-auto"><Printer className="h-4 w-4"/>In / PDF A4</Button>
+      </div>
+    </div>
+    <div className="space-y-3 md:hidden">
+      {visible.map((t) => {
+        const isIncrease = t.so_tien > 0;
+        const isDecrease = t.so_tien < 0;
+        return (
+          <article key={t.id} className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-sm shadow-sm">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-semibold text-slate-900">{t.ma_tham_chieu}</p>
+                <p className="text-xs text-slate-500">{transactionLabel(t.ngay_giao_dich)}</p>
+              </div>
+              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${isIncrease ? "bg-amber-50 text-amber-700" : isDecrease ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                {isIncrease ? "Tăng nợ" : isDecrease ? "Giảm nợ" : "Điều chỉnh"}
+              </span>
+            </div>
+            <p className="text-xs text-slate-600">{typeLabel(t.loai_giao_dich)}</p>
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-xs">
+              <div>
+                <span className="block text-slate-500">{isIncrease ? "Phát sinh tăng" : isDecrease ? "Phát sinh giảm" : "Số tiền"}</span>
+                <strong className={`mt-0.5 block text-sm ${isIncrease ? "text-amber-700" : isDecrease ? "text-emerald-600" : "text-slate-900"}`}>
+                  {isIncrease ? `+${formatCurrency(t.so_tien)}` : isDecrease ? `-${formatCurrency(Math.abs(t.so_tien))}` : formatCurrency(t.so_tien)}
+                </strong>
+              </div>
+              <div className="text-right">
+                <span className="block text-slate-500">Dư sau giao dịch</span>
+                <strong className="mt-0.5 block text-sm text-slate-900">{formatCurrency(t.balance)}</strong>
+              </div>
+            </div>
+            {t.ghi_chu && <p className="text-xs text-slate-500">Ghi chú: {t.ghi_chu}</p>}
+          </article>
+        );
+      })}
+      {!visible.length && (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-500">
+          Không có giao dịch trong kỳ đối soát.
+        </div>
+      )}
+    </div>
+    <div className="app-data-table-shell hidden overflow-x-auto rounded-xl border bg-white md:block"><table className="app-data-table w-full min-w-[850px] text-left text-sm"><thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Ngày</th><th className="px-4 py-3">Mã đơn / phiếu thu</th><th className="px-4 py-3">Loại phát sinh</th><th className="px-4 py-3 text-right">Tăng nợ</th><th className="px-4 py-3 text-right">Giảm nợ</th><th className="px-4 py-3 text-right">Dư nợ sau giao dịch</th><th className="px-4 py-3">Ghi chú</th></tr></thead><tbody className="divide-y">{visible.map(t=><tr key={t.id}><td className="whitespace-nowrap px-4 py-3">{transactionLabel(t.ngay_giao_dich)}</td><td className="px-4 py-3 font-medium">{t.ma_tham_chieu}</td><td className="px-4 py-3">{typeLabel(t.loai_giao_dich)}</td><td className="px-4 py-3 text-right">{t.so_tien>0?formatCurrency(t.so_tien):"—"}</td><td className="px-4 py-3 text-right">{t.so_tien<0?formatCurrency(Math.abs(t.so_tien)):"—"}</td><td className="px-4 py-3 text-right font-medium">{formatCurrency(t.balance)}</td><td className="px-4 py-3">{t.ghi_chu||"—"}</td></tr>)}{!visible.length&&<tr><td colSpan={7} className="px-4 py-12 text-center text-slate-500">Không có giao dịch trong kỳ đối soát.</td></tr>}</tbody></table></div>
+    {lines.length>pageSize&&<ListPagination currentPage={page} totalPages={pages} totalCount={lines.length} pageSize={pageSize} itemLabel="giao dịch" onPageChange={setPage} />}
     <article className="debt-statement-print-root" data-format="a4"><h1>SỔ ĐỐI SOÁT CÔNG NỢ</h1><p><b>Khách hàng:</b> {customer.ten_khach_hang} ({customer.ma_khach_hang})</p><p><b>Số điện thoại:</b> {customer.so_dien_thoai||"—"}</p><p><b>Kỳ đối soát:</b> {dateLabel(from)} – {dateLabel(to)}</p><p><b>Dư đầu kỳ:</b> {formatCurrency(opening)}</p><table className="app-data-table"><thead><tr><th>Ngày</th><th>Mã đơn/phiếu thu</th><th>Loại phát sinh</th><th>Tăng nợ</th><th>Giảm nợ</th><th>Dư nợ sau giao dịch</th></tr></thead><tbody>{lines.map(t=><tr key={t.id}><td>{transactionLabel(t.ngay_giao_dich)}</td><td>{t.ma_tham_chieu}</td><td>{typeLabel(t.loai_giao_dich)}</td><td>{t.so_tien>0?formatCurrency(t.so_tien):"—"}</td><td>{t.so_tien<0?formatCurrency(Math.abs(t.so_tien)):"—"}</td><td>{formatCurrency(t.balance)}</td></tr>)}</tbody></table><p className="debt-print-closing"><b>Dư cuối kỳ:</b> {formatCurrency(closing)}</p></article>
   </>;
 }

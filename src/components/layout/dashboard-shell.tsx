@@ -19,7 +19,7 @@ export function DashboardShell({ children, vaiTro = "staff", hoTen = "" }: Dashb
     <div className="min-h-dvh min-w-0 bg-slate-50">
       {!isFastSale && <Sidebar vaiTro={vaiTro} />}
       <div className={`min-w-0 ${isFastSale ? "" : "md:pl-64"}`}>
-        <Header showMobileMenu={!isFastSale} vaiTro={vaiTro} hoTen={hoTen} />
+        <Header showMobileMenu={true} vaiTro={vaiTro} hoTen={hoTen} />
         <main className="min-w-0">
           <PageTransition>{children}</PageTransition>
         </main>

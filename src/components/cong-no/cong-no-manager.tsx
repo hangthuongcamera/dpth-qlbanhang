@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, ChevronLeft, ChevronRight, AlertTriangle, Users, Wallet } from "lucide-react";
+import { Search, AlertTriangle, Users, Wallet } from "lucide-react";
+import { ListPagination } from "@/components/ui/list-pagination";
 import { CongNoLedger, type DebtLedgerCustomer, type DebtTransaction } from "@/components/cong-no/cong-no-ledger";
 import { formatCurrency } from "@/types/don-hang";
 
@@ -42,8 +43,17 @@ export function CongNoManager({ customers, transactionsByCustomer }: { customers
       <p className="text-sm text-slate-500">{filtered.length} khách hàng đang nợ</p>
     </div>
     <div className="app-data-table-shell hidden overflow-hidden rounded-xl border bg-white md:block"><table className="app-data-table w-full text-left text-sm"><thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Khách hàng</th><th className="px-4 py-3">Số điện thoại</th><th className="px-4 py-3 text-right">Dư nợ</th><th className="px-4 py-3 text-right">Hạn mức</th><th className="px-4 py-3 text-right">Còn lại</th><th className="px-4 py-3">Cảnh báo</th></tr></thead><tbody className="divide-y">{shown.map((c) => <tr key={c.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setSelected(c)}><td className="px-4 py-3"><button className="text-left font-medium text-slate-800 hover:text-primary">{c.ten_khach_hang}</button><div className="text-xs text-slate-500">{c.ma_khach_hang}</div></td><td className="px-4 py-3">{c.so_dien_thoai || "—"}</td><td className="px-4 py-3 text-right font-semibold">{formatCurrency(c.cong_no_hien_tai)}</td><td className="px-4 py-3 text-right">{formatCurrency(c.han_muc_cong_no)}</td><td className="px-4 py-3 text-right">{formatCurrency(c.han_muc_cong_no_con_lai)}</td><td className="px-4 py-3">{badge(c)}</td></tr>)}{shown.length === 0 && <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-500">{search ? "Không tìm thấy khách hàng phù hợp." : "Hiện không có khách hàng đang nợ."}</td></tr>}</tbody></table></div>
-    <div className="space-y-3 md:hidden">{shown.map((c) => <button onClick={() => setSelected(c)} key={c.id} className="block w-full rounded-xl border bg-white p-3 text-left"><div className="flex justify-between gap-2"><div><p className="font-medium">{c.ten_khach_hang}</p><p className="text-xs text-slate-500">{c.ma_khach_hang} · {c.so_dien_thoai || "Chưa có SĐT"}</p></div>{badge(c)}</div><div className="mt-3 grid grid-cols-2 gap-2 text-sm"><span className="text-slate-500">Dư nợ</span><b className="text-right">{formatCurrency(c.cong_no_hien_tai)}</b><span className="text-slate-500">Hạn mức</span><span className="text-right">{formatCurrency(c.han_muc_cong_no)}</span><span className="text-slate-500">Còn lại</span><span className="text-right">{formatCurrency(c.han_muc_cong_no_con_lai)}</span></div></button>)}{shown.length === 0 && <div className="rounded-xl border bg-white p-10 text-center text-sm text-slate-500">{search ? "Không tìm thấy khách hàng phù hợp." : "Hiện không có khách hàng đang nợ."}</div>}</div>
-    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><label className="flex items-center gap-2 text-sm text-slate-500">Số dòng<select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} className="h-9 rounded-md border bg-white px-2 text-slate-700"><option>10</option><option>20</option><option>50</option><option>100</option></select></label><div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-500">Trang {page} / {pages}</span><div className="flex gap-1"><button aria-label="Trang trước" disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded-md border p-2 disabled:opacity-40"><ChevronLeft className="h-4 w-4"/></button><button aria-label="Trang sau" disabled={page >= pages} onClick={() => setPage(page + 1)} className="rounded-md border p-2 disabled:opacity-40"><ChevronRight className="h-4 w-4"/></button></div></div></div>
+    <div className="space-y-3 md:hidden">{shown.map((c) => <article key={c.id} onClick={() => setSelected(c)} className="cursor-pointer rounded-xl border bg-white p-3 text-left transition hover:bg-slate-50"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><button type="button" onClick={() => setSelected(c)} className="text-left font-medium text-slate-900 hover:text-primary hover:underline">{c.ten_khach_hang}</button><p className="text-xs text-slate-500">{c.ma_khach_hang} · {c.so_dien_thoai || "Chưa có SĐT"}</p></div>{badge(c)}</div><div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2.5 text-sm"><span className="text-slate-500">Dư nợ</span><b className="text-right">{formatCurrency(c.cong_no_hien_tai)}</b><span className="text-slate-500">Hạn mức</span><span className="text-right">{formatCurrency(c.han_muc_cong_no)}</span><span className="text-slate-500">Còn lại</span><span className="text-right">{formatCurrency(c.han_muc_cong_no_con_lai)}</span></div></article>)}{shown.length === 0 && <div className="rounded-xl border bg-white p-10 text-center text-sm text-slate-500">{search ? "Không tìm thấy khách hàng phù hợp." : "Hiện không có khách hàng đang nợ."}</div>}</div>
+    <ListPagination
+      currentPage={page}
+      totalPages={pages}
+      totalCount={filtered.length}
+      pageSize={pageSize}
+      itemLabel="khách hàng"
+      onPageChange={setPage}
+      onPageSizeChange={(nextSize) => { setPageSize(nextSize); setPage(1); }}
+      emptyLabel="Không có khách hàng đang nợ"
+    />
   </section>;
 }
 

@@ -6,6 +6,7 @@ import { CalendarDays, Check, ChevronDown, Eye, FileDown, Filter, Pencil, Plus, 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ListPagination } from "@/components/ui/list-pagination";
 import { OrderNotificationToast, notifyOrder } from "@/components/don-hang/order-notification-toast";
 import {
   capNhatPhieuThuNhap, huyPhieuThu, phanBoSoDuPhieuThu,
@@ -66,6 +67,7 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
   const [formReceipt, setFormReceipt] = useState<Receipt | null | undefined>(undefined);
   const [viewReceipt, setViewReceipt] = useState<Receipt | null>(null);
   const [cancelReceipt, setCancelReceipt] = useState<Receipt | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Receipt | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const [working, setWorking] = useState(false);
   const pageSize = 10;
@@ -195,12 +197,14 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
       notifyOrder({ type: "error", message: cause instanceof Error ? cause.message : "Không thể hủy phiếu thu." });
     } finally { setWorking(false); }
   }
-  async function handleDelete(receipt: Receipt) {
-    if (!window.confirm("Xóa phiếu thu nháp " + receipt.ma_phieu_thu + "?")) return;
+  async function handleDelete() {
+    if (!deleteTarget) return;
     setWorking(true);
     try {
-      await xoaPhieuThuNhap(receipt.id);
-      notifyOrder({ type: "success", message: "Đã xóa phiếu thu " + receipt.ma_phieu_thu + "." }); router.refresh();
+      await xoaPhieuThuNhap(deleteTarget.id);
+      notifyOrder({ type: "success", message: "Đã xóa phiếu thu " + deleteTarget.ma_phieu_thu + "." });
+      setDeleteTarget(null);
+      router.refresh();
     } catch (cause) {
       notifyOrder({ type: "error", message: cause instanceof Error ? cause.message : "Không thể xóa phiếu thu." });
     } finally { setWorking(false); }
@@ -213,7 +217,8 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
     </div>
     {formReceipt !== undefined && <ReceiptForm initial={formReceipt} customers={customers} orders={orders} onClose={() => setFormReceipt(undefined)} onSaved={() => { setFormReceipt(undefined); router.refresh(); }} />}
 
-    <section className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[minmax(0,1fr)_180px_190px_auto] md:items-center md:gap-3">
+    <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="relative grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_180px_190px_auto] md:items-center md:gap-3">
       <div className="relative col-span-2 min-w-0 md:col-span-1">
         <label htmlFor="receipt-search" className="sr-only">Tìm phiếu thu</label>
         <div className="relative min-w-0">
@@ -241,7 +246,7 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
             title="Xóa tìm kiếm"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => { setSearch(""); setPage(1); setSearchOpen(true); document.getElementById("receipt-search")?.focus(); }}
-            className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="absolute right-0.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           ><X className="h-4 w-4" /></button>}
           {searchOpen && <div id="receipt-search-suggestions" role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
             {suggestions.map((receipt) => <button
@@ -260,11 +265,11 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
           </div>}
         </div>
       </div>
-      <div className="relative min-w-0">
+      <div className="static min-w-0 md:relative">
         <Button type="button" variant="outline" aria-expanded={dateMenuOpen} aria-controls="receipt-date-filter-menu" onClick={() => { const nextOpen = !dateMenuOpen; setDateMenuOpen(nextOpen); setShowCustomDateInputs(nextOpen && isCurrentRangeCustom()); if (nextOpen) setOtherFiltersOpen(false); }} className="w-full justify-between px-3 font-normal text-slate-700">
           <span className="flex min-w-0 items-center gap-2"><CalendarDays className="h-4 w-4 shrink-0 text-slate-500" /><span className="truncate">Ngày thu</span></span><ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
         </Button>
-        {dateMenuOpen && <div id="receipt-date-filter-menu" className="absolute left-0 top-full z-40 mt-1 w-[min(21rem,calc(100vw-2rem))] rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
+        {dateMenuOpen && <div id="receipt-date-filter-menu" className="absolute inset-x-0 top-full z-40 mt-1 rounded-lg border border-slate-200 bg-white p-2 shadow-lg md:inset-x-auto md:left-0 md:w-84">
           <div className="grid gap-1">
             <button type="button" onClick={() => applyQuickDate("today")} className="rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">Hôm nay</button>
             <button type="button" onClick={() => applyQuickDate("last7days")} className="rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">7 ngày gần nhất</button>
@@ -279,19 +284,84 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
       <div className="min-w-0">
         <select aria-label="Lọc theo trạng thái phiếu thu" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); navigateList(1, { status: event.target.value }, true); }} className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"><option value="all">Tất cả trạng thái</option><option value="nhap">Nháp</option><option value="da_xac_nhan">Đã xác nhận</option><option value="da_huy">Đã hủy</option></select>
       </div>
-      <div className="relative col-span-2 min-w-0 md:col-span-1">
+      <div className="static col-span-2 min-w-0 md:relative md:col-span-1">
         <Button type="button" variant="outline" aria-expanded={otherFiltersOpen} aria-controls="receipt-more-filters" onClick={() => { setOtherFiltersOpen((open) => !open); setDateMenuOpen(false); }} className="w-full justify-between px-3 font-normal text-slate-700">
           <span className="flex min-w-0 items-center gap-2"><Filter className="h-4 w-4 shrink-0 text-slate-500" /><span>Bộ lọc khác</span>{activeOtherFilterCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 px-1 text-xs font-medium text-primary">{activeOtherFilterCount}</span>}</span><ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
         </Button>
-        {otherFiltersOpen && <div id="receipt-more-filters" className="absolute right-0 top-full z-40 mt-1 grid w-[min(21rem,calc(100vw-2rem))] gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+        {otherFiltersOpen && <div id="receipt-more-filters" className="absolute inset-x-0 top-full z-40 mt-1 grid gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-lg md:inset-x-auto md:right-0 md:w-84">
           <label className="grid gap-1.5 text-sm font-medium text-slate-700">Phương thức thanh toán<select value={methodFilter} onChange={(event) => { setMethodFilter(event.target.value); setPage(1); navigateList(1, { method: event.target.value }, true); }} className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"><option value="all">Tất cả phương thức</option>{Object.entries(paymentLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           {hasActiveFilters && <Button type="button" variant="ghost" size="md" onClick={handleResetFilters} className="justify-start px-2 text-slate-600 hover:text-slate-900"><RotateCcw className="h-4 w-4" />Đặt lại bộ lọc</Button>}
         </div>}
       </div>
+      </div>
     </section>
 
     <section className="app-data-table-shell overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="overflow-x-auto"><table className="app-data-table w-full min-w-[850px] text-left text-sm">
+      <div className="divide-y divide-slate-100 md:hidden">
+        {receipts.map((receipt) => {
+          const allocated = receipt.allocations.reduce((sum, item) => sum + Number(item.so_tien), 0);
+          const unallocated = Math.max(0, Number(receipt.tong_tien) - allocated);
+          return (
+            <div key={receipt.id} className="space-y-3 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-bold text-slate-900">{receipt.ma_phieu_thu}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {dateOnly(receipt.ngay_thu)} · {paymentLabels[receipt.phuong_thuc_thanh_toan] ?? receipt.phuong_thuc_thanh_toan}
+                  </p>
+                </div>
+                <span className={"shrink-0 rounded-full px-2.5 py-1 text-xs font-medium " + statusClass(receipt.trang_thai)}>
+                  {statusLabels[receipt.trang_thai] ?? receipt.trang_thai}
+                </span>
+              </div>
+
+              <div className="text-sm">
+                <p className="font-medium text-slate-900">{receipt.customer?.ten_khach_hang ?? "—"}</p>
+                {receipt.customer?.ma_khach_hang && <p className="text-xs text-slate-500">{receipt.customer.ma_khach_hang}</p>}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-xs">
+                <div>
+                  <span className="block text-slate-500">Số tiền thu</span>
+                  <strong className="mt-0.5 block text-sm text-slate-900">{formatCurrency(Number(receipt.tong_tien))}</strong>
+                </div>
+                <div className="text-right">
+                  <span className="block text-slate-500">Chưa phân bổ</span>
+                  <strong className={`mt-0.5 block text-sm ${unallocated > 0 ? "text-amber-700" : "text-slate-700"}`}>
+                    {formatCurrency(unallocated)}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <Button type="button" size="md" variant="outline" onClick={() => setViewReceipt(receipt)}>
+                  <Eye className="h-4 w-4 text-slate-500" />Xem
+                </Button>
+                {receipt.trang_thai === "nhap" && (
+                  <Button type="button" size="md" variant="outline" onClick={() => setFormReceipt(receipt)}>
+                    <Pencil className="h-4 w-4" />Sửa
+                  </Button>
+                )}
+                {receipt.trang_thai === "nhap" && (
+                  <Button type="button" size="md" variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" disabled={working} onClick={() => setDeleteTarget(receipt)}>
+                    <Trash2 className="h-4 w-4" />Xóa
+                  </Button>
+                )}
+                {receipt.trang_thai === "da_xac_nhan" && (
+                  <Button type="button" size="md" variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setCancelReceipt(receipt)}>
+                    <RotateCcw className="h-4 w-4" />Hủy
+                  </Button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {receipts.length === 0 && (
+          <div className="px-4 py-10 text-center text-sm text-slate-500">Không có phiếu thu phù hợp.</div>
+        )}
+      </div>
+
+      <div className="hidden overflow-x-auto md:block"><table className="app-data-table w-full min-w-[850px] text-left text-sm">
         <thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Mã phiếu thu</th><th className="px-4 py-3">Ngày thu</th><th className="px-4 py-3">Khách hàng</th><th className="px-4 py-3">Phương thức</th><th className="px-4 py-3 text-right">Số tiền</th><th className="px-4 py-3 text-right">Chưa phân bổ</th><th className="px-4 py-3">Trạng thái</th><th className="px-4 py-3 text-right">Thao tác</th></tr></thead>
         <tbody className="divide-y divide-slate-100">{receipts.map((receipt) => {
           const allocated = receipt.allocations.reduce((sum, item) => sum + Number(item.so_tien), 0);
@@ -304,16 +374,41 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
             <td className="px-4 py-3"><div className="flex justify-end gap-1">
               <Button type="button" size="icon-sm" variant="outline" aria-label="Xem phiếu thu" title="Xem phiếu thu" onClick={() => setViewReceipt(receipt)}><Eye className="h-4 w-4" /></Button>
               {receipt.trang_thai === "nhap" && <Button type="button" size="icon-sm" variant="outline" aria-label="Sửa phiếu nháp" title="Sửa phiếu nháp" onClick={() => setFormReceipt(receipt)}><Pencil className="h-4 w-4" /></Button>}
-              {receipt.trang_thai === "nhap" && <Button type="button" size="icon-sm" variant="outline" aria-label="Xóa phiếu nháp" title="Xóa phiếu nháp" disabled={working} onClick={() => void handleDelete(receipt)}><Trash2 className="h-4 w-4 text-red-600" /></Button>}
+              {receipt.trang_thai === "nhap" && <Button type="button" size="icon-sm" variant="outline" aria-label="Xóa phiếu nháp" title="Xóa phiếu nháp" disabled={working} onClick={() => setDeleteTarget(receipt)}><Trash2 className="h-4 w-4 text-red-600" /></Button>}
               {receipt.trang_thai === "da_xac_nhan" && <Button type="button" size="icon-sm" variant="outline" aria-label="Hủy phiếu thu" title="Hủy phiếu thu" onClick={() => setCancelReceipt(receipt)}><RotateCcw className="h-4 w-4 text-red-600" /></Button>}
             </div></td>
           </tr>;
         })}{receipts.length === 0 && <tr><td colSpan={8} className="px-4 py-12 text-center text-slate-500">Không có phiếu thu phù hợp.</td></tr>}</tbody>
       </table></div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-slate-600"><span>{totalCount} phiếu thu · Trang {page} / {pageCount}</span><div className="flex gap-2"><Button variant="outline" size="md" disabled={page <= 1} onClick={() => { const nextPage = page - 1; setPage(nextPage); navigateList(nextPage); }}>Trước</Button><Button variant="outline" size="md" disabled={page >= pageCount} onClick={() => { const nextPage = page + 1; setPage(nextPage); navigateList(nextPage); }}>Sau</Button></div></div>
+      <div className="px-4 pb-3">
+        <ListPagination
+          currentPage={page}
+          totalPages={pageCount}
+          totalCount={totalCount}
+          pageSize={pageSize}
+          itemLabel="phiếu thu"
+          onPageChange={(nextPage) => { setPage(nextPage); navigateList(nextPage); }}
+        />
+      </div>
     </section>
 
     <ReceiptDetailDialog receipt={viewReceipt} orders={orders} onClose={() => setViewReceipt(null)} />
+    <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => { if (!open && !working) setDeleteTarget(null); }}>
+      <DialogContent className="md:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Xóa phiếu thu nháp?</DialogTitle>
+          <DialogDescription>
+            Bạn có chắc chắn muốn xóa phiếu thu nháp <strong className="text-slate-900">{deleteTarget?.ma_phieu_thu}</strong>? Thao tác này không thể hoàn tác.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => setDeleteTarget(null)} disabled={working}>Hủy</Button>
+          <Button type="button" className="bg-red-600 text-white hover:bg-red-700" onClick={() => void handleDelete()} disabled={working}>
+            {working ? "Đang xóa..." : "Xác nhận xóa"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
     <Dialog open={Boolean(cancelReceipt)} onOpenChange={(open) => { if (!open && !working) { setCancelReceipt(null); setCancelReason(""); } }}>
       <DialogContent><DialogHeader><DialogTitle>Hủy phiếu thu</DialogTitle><DialogDescription>Phiếu đã xác nhận sẽ được đảo phân bổ và cập nhật công nợ. Vui lòng ghi lý do hủy.</DialogDescription></DialogHeader>
         <Input value={cancelReason} onChange={(event) => setCancelReason(event.target.value)} maxLength={500} placeholder="Lý do hủy phiếu" />
@@ -424,7 +519,7 @@ function ReceiptForm({ initial, customers, orders, onClose, onSaved }: {
               title="Xóa tìm kiếm"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => { setCustomerSearch(""); setCustomerId(""); setAllocations({}); setCustomerSearchOpen(true); document.getElementById("receipt-customer-search")?.focus(); }}
-              className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-0.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
             ><X className="h-4 w-4" /></button>}
             {customerSearchOpen && <div id="receipt-customer-suggestions" role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
               {customerSuggestions.map((item) => <button
@@ -447,13 +542,41 @@ function ReceiptForm({ initial, customers, orders, onClose, onSaved }: {
       </div>
       <div className="space-y-3 border-t pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-medium text-slate-900">Phân bổ vào đơn hàng</h3><p className="text-xs text-slate-500">Gợi ý phân bổ theo đơn cũ trước (FIFO). Tiền chưa phân bổ có thể dùng sau.</p></div><Button type="button" variant="outline" size="md" onClick={autoAllocateFifo} disabled={!customerId || numericAmount <= 0 || customerOrders.length === 0}>Phân bổ FIFO</Button></div>
-        <div className="overflow-x-auto rounded-lg border"><table className="app-data-table w-full min-w-[620px] text-sm"><thead className="bg-slate-50 text-left text-xs font-semibold text-slate-600"><tr><th className="px-3 py-2">Đơn hàng</th><th className="px-3 py-2">Ngày đặt</th><th className="px-3 py-2 text-right">Còn nợ</th><th className="px-3 py-2 text-right">Phân bổ</th></tr></thead><tbody className="divide-y">
+        <div className="space-y-2.5 md:hidden">
+          {customerOrders.map((order) => (
+            <div key={order.id} className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/50 p-3">
+              <div className="flex items-start justify-between gap-2 text-sm">
+                <div>
+                  <p className="font-semibold text-slate-900">{order.ma_don_hang}</p>
+                  <p className="text-xs text-slate-500">{dateOnly(order.ngay_dat)}</p>
+                </div>
+                <div className="text-right">
+                  <span className="block text-xs text-slate-500">Còn nợ</span>
+                  <strong className="text-slate-900">{formatCurrency(order.con_no)}</strong>
+                </div>
+              </div>
+              <label className="grid gap-1 text-xs font-medium text-slate-600">
+                Số tiền phân bổ
+                <Input
+                  inputMode="numeric"
+                  value={allocations[order.id] ?? ""}
+                  onChange={(event) => setAllocations((current) => ({ ...current, [order.id]: formatNumber(parseCurrencyInput(event.target.value)) }))}
+                  placeholder="0"
+                  className="h-10 w-full bg-white text-right"
+                />
+              </label>
+            </div>
+          ))}
+          {!customerId && <div className="rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-sm text-slate-500">Chọn khách hàng để xem các đơn còn nợ.</div>}
+          {customerId && customerOrders.length === 0 && <div className="rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-sm text-slate-500">Khách hàng không có đơn còn nợ.</div>}
+        </div>
+        <div className="hidden overflow-x-auto rounded-lg border md:block"><table className="app-data-table w-full min-w-[620px] text-sm"><thead className="bg-slate-50 text-left text-xs font-semibold text-slate-600"><tr><th className="px-3 py-2">Đơn hàng</th><th className="px-3 py-2">Ngày đặt</th><th className="px-3 py-2 text-right">Còn nợ</th><th className="px-3 py-2 text-right">Phân bổ</th></tr></thead><tbody className="divide-y">
           {customerOrders.map((order) => <tr key={order.id}><td className="px-3 py-2 font-medium">{order.ma_don_hang}</td><td className="px-3 py-2">{dateOnly(order.ngay_dat)}</td><td className="px-3 py-2 text-right">{formatCurrency(order.con_no)}</td><td className="px-3 py-2"><Input inputMode="numeric" value={allocations[order.id] ?? ""} onChange={(event) => setAllocations((current) => ({ ...current, [order.id]: formatNumber(parseCurrencyInput(event.target.value)) }))} placeholder="0" className="ml-auto h-9 max-w-36 text-right" /></td></tr>)}
           {!customerId && <tr><td colSpan={4} className="px-3 py-8 text-center text-slate-500">Chọn khách hàng để xem các đơn còn nợ.</td></tr>}
           {customerId && customerOrders.length === 0 && <tr><td colSpan={4} className="px-3 py-8 text-center text-slate-500">Khách hàng không có đơn còn nợ.</td></tr>}
         </tbody></table></div>
         <div className="flex flex-wrap justify-end gap-x-6 gap-y-1 text-sm"><span>Đã phân bổ: <strong>{formatCurrency(allocated)}</strong></span><span>Chưa phân bổ: <strong>{formatCurrency(unallocated)}</strong></span></div>
-        <div className="flex flex-wrap justify-end gap-2 border-t pt-3"><Button type="button" variant="outline" onClick={onClose}>Đóng</Button><Button type="button" variant="outline" disabled={saving || !customerId || numericAmount <= 0} onClick={() => void saveDraft()}>{saving ? "Đang lưu..." : "Lưu nháp"}</Button><Button type="button" disabled={saving || !customerId || numericAmount <= 0 || allocated > numericAmount} onClick={() => setPreviewOpen(true)}><Check className="mr-2 h-4 w-4" />Xem trước xác nhận</Button></div>
+        <div className="app-form-actions border-t pt-3"><Button type="button" variant="outline" onClick={onClose}>Đóng</Button><Button type="button" variant="outline" disabled={saving || !customerId || numericAmount <= 0} onClick={() => void saveDraft()}>{saving ? "Đang lưu..." : "Lưu nháp"}</Button><Button type="button" disabled={saving || !customerId || numericAmount <= 0 || allocated > numericAmount} onClick={() => setPreviewOpen(true)}><Check className="mr-2 h-4 w-4" />Xem trước xác nhận</Button></div>
       </div>
     </section>
     <Dialog open={previewOpen} onOpenChange={setPreviewOpen}><DialogContent className="md:max-w-lg">
@@ -489,16 +612,30 @@ function ReceiptDetailDialog({ receipt, orders, onClose }: { receipt: Receipt | 
       <p><span className="text-slate-500">Người nộp:</span> {receipt.nguoi_nop || "—"}</p><p><span className="text-slate-500">Trạng thái:</span> <strong>{statusLabels[receipt.trang_thai] ?? receipt.trang_thai}</strong></p>
       {receipt.ghi_chu && <p className="md:col-span-2"><span className="text-slate-500">Ghi chú:</span> {receipt.ghi_chu}</p>}
     </div>
-    <div className="overflow-x-auto rounded-lg border"><table className="app-data-table w-full min-w-[520px] text-sm"><thead className="bg-slate-50 text-left text-xs font-semibold text-slate-600"><tr><th className="px-3 py-2">Đơn hàng</th><th className="px-3 py-2">Ngày đặt</th><th className="px-3 py-2 text-right">Số tiền phân bổ</th></tr></thead><tbody className="divide-y">
+    <div className="divide-y divide-slate-100 rounded-lg border md:hidden">
+      {receipt.allocations.map((item, index) => (
+        <div key={item.id ?? item.don_hang_id + "-" + index} className="flex items-center justify-between gap-3 p-3 text-sm">
+          <div className="min-w-0">
+            <p className="font-medium text-slate-900">{item.order?.ma_don_hang ?? item.don_hang_id}</p>
+            <p className="text-xs text-slate-500">{dateOnly(item.order?.ngay_dat ?? "")}</p>
+          </div>
+          <strong className="shrink-0 text-slate-900">{formatCurrency(Number(item.so_tien))}</strong>
+        </div>
+      ))}
+      {receipt.allocations.length === 0 && (
+        <div className="px-3 py-6 text-center text-sm text-slate-500">Phiếu thu chưa phân bổ vào đơn hàng.</div>
+      )}
+    </div>
+    <div className="hidden overflow-x-auto rounded-lg border md:block"><table className="app-data-table w-full min-w-[520px] text-sm"><thead className="bg-slate-50 text-left text-xs font-semibold text-slate-600"><tr><th className="px-3 py-2">Đơn hàng</th><th className="px-3 py-2">Ngày đặt</th><th className="px-3 py-2 text-right">Số tiền phân bổ</th></tr></thead><tbody className="divide-y">
       {receipt.allocations.map((item, index) => <tr key={item.id ?? item.don_hang_id + "-" + index}><td className="px-3 py-2 font-medium">{item.order?.ma_don_hang ?? item.don_hang_id}</td><td className="px-3 py-2">{dateOnly(item.order?.ngay_dat ?? "")}</td><td className="px-3 py-2 text-right">{formatCurrency(Number(item.so_tien))}</td></tr>)}
       {receipt.allocations.length === 0 && <tr><td colSpan={3} className="px-3 py-8 text-center text-slate-500">Phiếu thu chưa phân bổ vào đơn hàng.</td></tr>}
     </tbody></table></div>
     <div className="flex justify-end gap-4 text-sm md:gap-6"><span>Đã phân bổ: <strong>{formatCurrency(allocated)}</strong></span><span>Chưa phân bổ: <strong>{formatCurrency(remaining)}</strong></span></div>
-    {receipt.trang_thai === "da_xac_nhan" && remaining > 0 && eligibleOrders.length > 0 && <section className="space-y-2 rounded-lg border p-3"><h3 className="font-medium">Phân bổ số dư vào đơn</h3>
-      {eligibleOrders.map((order) => <label key={order.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-2 text-sm"><span>{order.ma_don_hang}<small className="ml-2 text-slate-500">Còn {formatCurrency(order.con_no)}</small></span><Input inputMode="numeric" value={newAllocations[order.id] ?? ""} onChange={(event) => setNewAllocations((current) => ({ ...current, [order.id]: formatNumber(parseCurrencyInput(event.target.value)) }))} placeholder="0" className="h-9 w-32 text-right" /><span className="text-xs text-slate-500">₫</span></label>)}
-      <div className="flex justify-end"><Button size="md" disabled={saving || newItems.length === 0 || newItems.reduce((sum, item) => sum + item.so_tien, 0) > remaining} onClick={() => void assignRemaining()}>{saving ? "Đang lưu..." : "Lưu phân bổ"}</Button></div>
+    {receipt.trang_thai === "da_xac_nhan" && remaining > 0 && eligibleOrders.length > 0 && <section className="space-y-3 rounded-lg border p-3"><h3 className="font-medium">Phân bổ số dư vào đơn</h3>
+      {eligibleOrders.map((order) => <label key={order.id} className="grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-[1fr_auto] sm:items-center sm:gap-3"><span><span className="font-medium text-slate-900">{order.ma_don_hang}</span><small className="ml-2 text-slate-500">Còn {formatCurrency(order.con_no)}</small></span><span className="flex items-center gap-2"><Input inputMode="numeric" value={newAllocations[order.id] ?? ""} onChange={(event) => setNewAllocations((current) => ({ ...current, [order.id]: formatNumber(parseCurrencyInput(event.target.value)) }))} placeholder="0" className="h-10 w-full text-right sm:h-9 sm:w-32" /><span className="text-xs text-slate-500">₫</span></span></label>)}
+      <div className="flex justify-end"><Button size="md" className="w-full sm:w-auto" disabled={saving || newItems.length === 0 || newItems.reduce((sum, item) => sum + item.so_tien, 0) > remaining} onClick={() => void assignRemaining()}>{saving ? "Đang lưu..." : "Lưu phân bổ"}</Button></div>
     </section>}
-    <div className="flex justify-end gap-2"><ReceiptPrintButton receipt={receipt} /><Button variant="outline" onClick={onClose}>Đóng</Button></div>
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end"><ReceiptPrintButton receipt={receipt} /><Button className="w-full sm:w-auto" variant="outline" onClick={onClose}>Đóng</Button></div>
   </DialogContent></Dialog>;
 }
 
@@ -512,7 +649,7 @@ function ReceiptPrintButton({ receipt }: { receipt: Receipt }) {
   const allocated = receipt.allocations.reduce((sum, item) => sum + Number(item.so_tien), 0);
   const unallocated = Math.max(0, Number(receipt.tong_tien) - allocated);
   return <>
-    <Button variant="outline" onClick={() => setOpen(true)}><Printer className="mr-2 h-4 w-4" />In phiếu</Button>
+    <Button className="w-full sm:w-auto" variant="outline" onClick={() => setOpen(true)}><Printer className="mr-2 h-4 w-4" />In phiếu</Button>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="md:max-w-md"><DialogHeader><DialogTitle>In phiếu thu</DialogTitle><DialogDescription>Chọn khổ in. Với mẫu A4, có thể lưu thành PDF trong hộp thoại in.</DialogDescription></DialogHeader><div className="grid grid-cols-2 gap-3"><Button variant="outline" onClick={() => print("a4")}><FileDown className="mr-2 h-4 w-4" />PDF · A4</Button><Button variant="outline" onClick={() => print("k80")}><Printer className="mr-2 h-4 w-4" />Máy in K80</Button></div><Button variant="ghost" onClick={() => setOpen(false)}>Đóng</Button></DialogContent></Dialog>
     <article className="receipt-print-root" data-format={format}><div className={"print-paper " + (format === "k80" ? "print-k80" : "print-invoice")}>
       <div className="print-center"><h1>ĐỒNG PHỤC THANH HẰNG</h1><p>Hotline / Zalo: 0933.657.622</p><h2>PHIẾU THU</h2></div><div className="print-separator" />

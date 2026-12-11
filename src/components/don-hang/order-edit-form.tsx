@@ -147,12 +147,15 @@ export function OrderEditForm({ order, initialLines, customers, products, groups
   }
 
   const priceInput = (line: Line) => (
-    <div className="flex min-w-40 items-center gap-2 rounded-lg border border-input px-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
-      {line.manual && <span className="shrink-0 text-xs text-slate-500 line-through">{formatNumber(line.basePrice)}</span>}
-      <Input type="text" inputMode="numeric" value={formatNumber(line.price)} aria-label={`Đơn giá ${line.label}`} onChange={(event) => {
-        const price = parseCurrencyInput(event.target.value);
-        setLines((current) => current.map((item) => item.key === line.key ? { ...item, price, manual: price !== item.basePrice } : item));
-      }} className="h-9 border-0 px-0 shadow-none focus-visible:ring-0" />
+    <div className="min-w-0">
+      <div className="flex min-w-0 items-center gap-2 rounded-lg border border-input px-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 md:min-w-40">
+        {line.manual && <span className="hidden shrink-0 text-xs text-slate-500 line-through md:inline">{formatNumber(line.basePrice)}</span>}
+        <Input type="text" inputMode="numeric" value={formatNumber(line.price)} aria-label={`Đơn giá ${line.label}`} onChange={(event) => {
+          const price = parseCurrencyInput(event.target.value);
+          setLines((current) => current.map((item) => item.key === line.key ? { ...item, price, manual: price !== item.basePrice } : item));
+        }} className="h-10 min-w-0 border-0 px-0 shadow-none focus-visible:ring-0 md:h-9" />
+      </div>
+      {line.manual && <span className="mt-1 block text-xs text-slate-400 line-through md:hidden">Giá gốc: {formatNumber(line.basePrice)}</span>}
     </div>
   );
 
@@ -183,7 +186,12 @@ export function OrderEditForm({ order, initialLines, customers, products, groups
     <section className="grid gap-4 rounded-xl border bg-white p-4 md:grid-cols-2">
       <label className="grid gap-1.5 text-sm font-medium">Giảm giá<Input type="text" inputMode="numeric" value={formatNumber(discount)} onChange={(event) => setDiscount(parseCurrencyInput(event.target.value))} /></label>
       <label className="grid gap-1.5 text-sm font-medium">Phí vận chuyển<Input type="text" inputMode="numeric" value={formatNumber(shipping)} onChange={(event) => setShipping(parseCurrencyInput(event.target.value))} /></label>
-      <div className="md:col-span-2 flex flex-col gap-1 text-right text-sm"><span>Tạm tính: {formatCurrency(subtotal)}</span><span>Giảm giá: −{formatCurrency(discount)}</span><span>Phí vận chuyển: {formatCurrency(shipping)}</span><strong className="text-lg">Tổng tiền mới: {formatCurrency(total)}</strong></div>
+      <div className="md:col-span-2 flex flex-col gap-1.5 border-t border-slate-100 pt-3 text-sm md:items-end md:border-t-0 md:pt-0">
+        <div className="flex justify-between gap-4 md:justify-end"><span className="text-slate-600">Tạm tính:</span><span>{formatCurrency(subtotal)}</span></div>
+        <div className="flex justify-between gap-4 md:justify-end"><span className="text-slate-600">Giảm giá:</span><span>−{formatCurrency(discount)}</span></div>
+        <div className="flex justify-between gap-4 md:justify-end"><span className="text-slate-600">Phí vận chuyển:</span><span>{formatCurrency(shipping)}</span></div>
+        <div className="flex justify-between gap-4 pt-1 text-base font-semibold md:justify-end md:text-lg"><span>Tổng tiền mới:</span><strong>{formatCurrency(total)}</strong></div>
+      </div>
     </section>
     <div className="app-form-actions"><Link href={`/danh-sach-don-hang/${order.id}`} className={buttonVariants({ variant: "outline" })}>Hủy</Link><Button type="submit" disabled={saving || !lines.length}><Save className="mr-2 h-4 w-4" />{saving ? "Đang lưu..." : "Lưu thay đổi"}</Button></div>
   </form>;

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Plus, ChevronDown, ChevronUp, CheckCircle2, Search, X, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ListPagination } from "@/components/ui/list-pagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { LoaiSanPham, SanPham } from "@/types/san-pham";
 import { formatCurrency } from "@/types/don-hang";
@@ -140,21 +141,23 @@ const activeCount = products.filter((product) => product.trang_thai).length;
           />
           </span>
         </label>
-        <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
-          Loại sản phẩm
-          <select value={categoryId} onChange={(event) => router.push(getHref({ page: 1, category: event.target.value, search: searchInput.trim() }))} className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 font-normal">
-            <option value="">Tất cả loại</option>
-            {categories.map((category) => <option key={category.id} value={category.id}>{category.ten_loai}</option>)}
-          </select>
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
-          Trạng thái
-          <select value={status} onChange={(event) => router.push(getHref({ page: 1, status: event.target.value, search: searchInput.trim() }))} className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 font-normal">
-            <option value="all">Tất cả trạng thái</option>
-            <option value="active">Đang kinh doanh</option>
-            <option value="inactive">Ngừng kinh doanh</option>
-          </select>
-        </label>
+        <div className="grid grid-cols-2 gap-2 md:contents">
+          <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
+            Loại sản phẩm
+            <select value={categoryId} onChange={(event) => router.push(getHref({ page: 1, category: event.target.value, search: searchInput.trim() }))} className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 font-normal">
+              <option value="">Tất cả loại</option>
+              {categories.map((category) => <option key={category.id} value={category.id}>{category.ten_loai}</option>)}
+            </select>
+          </label>
+          <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
+            Trạng thái
+            <select value={status} onChange={(event) => router.push(getHref({ page: 1, status: event.target.value, search: searchInput.trim() }))} className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 font-normal">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="active">Đang kinh doanh</option>
+              <option value="inactive">Ngừng kinh doanh</option>
+            </select>
+          </label>
+        </div>
         <Button onClick={() => router.push("/danh-sach-san-pham/them")} className="h-10 shrink-0">
           <Plus className="mr-2 h-4 w-4" /> Thêm sản phẩm
         </Button>
@@ -261,27 +264,16 @@ const activeCount = products.filter((product) => product.trang_thai).length;
         </Table>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500">
-          <span>{totalCount ? `Hiển thị ${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, totalCount)} trong ${totalCount} sản phẩm` : "Chưa có dữ liệu"} · {activeCount} đang kinh doanh ở trang này</span>
-          <label className="flex items-center gap-2">
-            Số dòng
-            <span className="relative">
-              <select value={pageSize} onChange={(event) => router.push(getHref({ page: 1, pageSize: Number(event.target.value), search: searchInput.trim() }))} className="h-9 appearance-none rounded-md border border-slate-200 bg-white py-1 pl-3 pr-8 text-sm">
-                {[10, 20, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            </span>
-          </label>
-        </div>
-        <div className="flex flex-wrap items-center gap-1">
-          <Button variant="outline" size="md" disabled={currentPage <= 1} onClick={() => router.push(getHref({ page: currentPage - 1 }))}>Trước</Button>
-          {Array.from({ length: totalPages }, (_, index) => index + 1)
-            .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
-            .map((page) => <Button key={page} size="md" variant={page === currentPage ? "default" : "outline"} aria-current={page === currentPage ? "page" : undefined} onClick={() => router.push(getHref({ page }))}>{page}</Button>)}
-          <Button variant="outline" size="md" disabled={currentPage >= totalPages} onClick={() => router.push(getHref({ page: currentPage + 1 }))}>Sau</Button>
-        </div>
-      </div>
+      <ListPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        pageSize={pageSize}
+        itemLabel="sản phẩm"
+        extraSummary={`· ${activeCount} đang kinh doanh ở trang này`}
+        onPageChange={(page) => router.push(getHref({ page }))}
+        onPageSizeChange={(nextSize) => router.push(getHref({ page: 1, pageSize: nextSize, search: searchInput.trim() }))}
+      />
     </div>
     </>
   );

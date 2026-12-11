@@ -25,7 +25,7 @@ export default async function ChiTietBienThePage({ params }: PageProps) {
     <div className="mx-auto w-full max-w-4xl space-y-4 md:space-y-5">
       <header className="app-detail-header">
         <div><p className="text-sm text-slate-500"><Link href={`/danh-sach-san-pham/${product.id}`} className="hover:text-primary hover:underline">{product.ten_san_pham}</Link> · {product.ma_san_pham}</p><h1 className="mt-1 text-xl font-semibold text-slate-900">Chi tiết biến thể</h1></div>
-        <div className="flex gap-2"><Link href={`/danh-sach-san-pham/${product.id}`} className={buttonVariants({ variant: "outline" })}>Quay lại</Link><Link href={`/danh-sach-san-pham/${product.id}/chinh-sua#bien-the-${variant.id}`} className={buttonVariants()}>Sửa biến thể</Link></div>
+        <div className="flex flex-wrap gap-2"><Link href={`/danh-sach-san-pham/${product.id}`} className={buttonVariants({ variant: "outline" })}>Quay lại</Link><Link href={`/danh-sach-san-pham/${product.id}/chinh-sua#bien-the-${variant.id}`} className={buttonVariants()}>Sửa biến thể</Link></div>
       </header>
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="font-semibold text-slate-900">Thông tin biến thể</h2>

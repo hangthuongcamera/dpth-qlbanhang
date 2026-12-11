@@ -257,17 +257,21 @@ export function ProductForm({ categories, product, initialProductCode }: Product
           <div className="space-y-4 md:col-span-2">
             <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 p-3">
               <div><p className="text-sm font-medium text-slate-800">Sản phẩm có thuộc tính</p><p className="mt-0.5 text-xs text-slate-500">Bật nếu sản phẩm có nhiều biến thể như màu sắc hoặc kích cỡ.</p></div>
-              <button type="button" role="switch" aria-checked={hasAttributes} aria-label="Sản phẩm có thuộc tính" onClick={() => { if (!hasAttributes && attributes.length === 0) setAttributes([{ key: `${Date.now()}-0`, name: "", values: [], draftValue: "" }]); setHasAttributes(!hasAttributes); }} className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${hasAttributes ? "bg-primary" : "bg-slate-300"}`}><span className={`inline-block h-5 w-5 translate-y-0.5 rounded-full bg-white shadow transition-transform ${hasAttributes ? "translate-x-5" : "translate-x-0.5"}`} /></button>
+              <button type="button" role="switch" aria-checked={hasAttributes} aria-label="Sản phẩm có thuộc tính" onClick={() => { if (!hasAttributes && attributes.length === 0) setAttributes([{ key: `${Date.now()}-0`, name: "", values: [], draftValue: "" }]); setHasAttributes(!hasAttributes); }} className="inline-flex h-10 min-w-11 shrink-0 items-center justify-center rounded-full"><span className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${hasAttributes ? "bg-primary" : "bg-slate-300"}`}><span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${hasAttributes ? "translate-x-5" : "translate-x-0.5"}`} /></span></button>
             </div>
             {!hasAttributes && <div className="grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 md:grid-cols-2"><div className="md:col-span-2"><h3 className="text-sm font-semibold text-slate-800">Sản phẩm đơn</h3><p className="mt-1 text-xs text-slate-500">Không có thuộc tính; nhập giá trực tiếp cho sản phẩm.</p></div><div className="space-y-2"><Label htmlFor="gia_nhap_san_pham">Giá nhập *</Label><Input id="gia_nhap_san_pham" type="text" inputMode="numeric" value={formatNumber(values.gia_nhap)} onChange={(e) => updateProduct("gia_nhap", parseCurrencyInput(e.target.value))} required /></div><div className="space-y-2"><Label htmlFor="gia_ban_san_pham">Giá bán *</Label><Input id="gia_ban_san_pham" type="text" inputMode="numeric" value={formatNumber(values.gia_ban)} onChange={(e) => updateProduct("gia_ban", parseCurrencyInput(e.target.value))} required /></div></div>}
 
             {hasAttributes && <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3">
               {attributes.map((attribute, index) => <div key={attribute.key} className="grid gap-3 rounded-md border border-slate-200 bg-white p-3 md:grid-cols-[minmax(140px,0.8fr)_minmax(220px,1.5fr)_auto] md:items-start">
+                <div className="flex items-center justify-between gap-2 md:hidden">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Thuộc tính {index + 1}</span>
+                  <Button type="button" variant="ghost" size="icon" aria-label={`Xóa thuộc tính ${index + 1}`} onClick={() => removeAttribute(index)} disabled={isSaving}><Trash2 className="h-4 w-4 text-red-600" /></Button>
+                </div>
                 <div className="space-y-2"><Label htmlFor={`attribute-name-${index}`}>Tên thuộc tính</Label><Input id={`attribute-name-${index}`} value={attribute.name} onChange={(e) => setAttributeName(index, e.target.value)} placeholder="Ví dụ: Size, Chất liệu" maxLength={60} /></div>
                 <div className="space-y-2"><Label htmlFor={`attribute-value-${index}`}>Giá trị (nhập từng giá trị, nhấn Enter)</Label><Input id={`attribute-value-${index}`} value={attribute.draftValue} onChange={(e) => setAttributes((current) => current.map((item, i) => i === index ? { ...item, draftValue: e.target.value } : item))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitAttributeValue(index); } }} placeholder="Nhập giá trị rồi nhấn Enter" maxLength={100} />
                   {attribute.values.length > 0 && <div className="flex flex-wrap gap-2">{attribute.values.map((value, valueIndex) => <span key={`${value}-${valueIndex}`} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">{value}<button type="button" aria-label={`Xóa giá trị ${value}`} onClick={() => removeAttributeValue(index, valueIndex)} className="rounded-full p-0.5 hover:bg-slate-200"><X className="h-3 w-3" /></button></span>)}</div>}
                 </div>
-                <Button type="button" variant="ghost" size="icon" aria-label={`Xóa thuộc tính ${index + 1}`} onClick={() => removeAttribute(index)} disabled={isSaving}><Trash2 className="h-4 w-4 text-red-600" /></Button>
+                <Button type="button" variant="ghost" size="icon" className="hidden md:inline-flex" aria-label={`Xóa thuộc tính ${index + 1}`} onClick={() => removeAttribute(index)} disabled={isSaving}><Trash2 className="h-4 w-4 text-red-600" /></Button>
               </div>)}
               <Button type="button" variant="outline" onClick={addAttribute} disabled={isSaving}><Plus className="mr-2 h-4 w-4" />Thêm thuộc tính khác</Button>
             </div>}
@@ -279,7 +283,36 @@ export function ProductForm({ categories, product, initialProductCode }: Product
         <div className="border-b border-slate-200 px-4 py-4"><h2 className="font-semibold text-slate-900">Biến thể</h2><p className="mt-1 text-sm text-slate-500">Các tổ hợp được cập nhật ngay khi nhấn Enter cho từng giá trị. Mỗi biến thể có SKU và giá riêng.</p></div>
         <div className="space-y-4 p-4">
           {values.bien_the.length === 0 && <div className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-600">Nhập tên thuộc tính và ít nhất một giá trị, sau đó nhấn Enter để tạo danh sách biến thể.</div>}
-          {values.bien_the.length > 0 && <div className="overflow-x-auto rounded-lg border border-slate-200">
+          {values.bien_the.length > 0 && <div className="space-y-3 md:hidden">
+            {values.bien_the.map((variant, index) => (
+              <div key={variant.id ?? `mobile-new-${index}`} className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/50 p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-sm font-semibold text-slate-800">
+                    {Object.entries(variant.thuoc_tinh).map(([name, value]) => `${name}: ${value}`).join(" · ") || "Mặc định"}
+                  </p>
+                  <label className="flex min-h-8 shrink-0 items-center gap-2 whitespace-nowrap text-xs font-medium text-slate-700">
+                    <input type="checkbox" checked={variant.trang_thai} onChange={(e) => updateVariant(index, "trang_thai", e.target.checked)} className="h-4 w-4 accent-primary" />
+                    Kinh doanh
+                  </label>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor={`mobile-sku-${index}`} className="text-xs text-slate-600">Mã SKU</Label>
+                  <Input id={`mobile-sku-${index}`} value={variant.ma_sku ?? ""} onChange={(e) => updateVariant(index, "ma_sku", e.target.value)} placeholder="Tự sinh khi lưu" maxLength={100} className="bg-white" />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`mobile-import-price-${index}`} className="text-xs text-slate-600">Giá nhập *</Label>
+                    <Input id={`mobile-import-price-${index}`} type="text" inputMode="numeric" value={formatNumber(variant.gia_nhap)} onChange={(e) => updateVariant(index, "gia_nhap", parseCurrencyInput(e.target.value))} required className="bg-white" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`mobile-sale-price-${index}`} className="text-xs text-slate-600">Giá bán *</Label>
+                    <Input id={`mobile-sale-price-${index}`} type="text" inputMode="numeric" value={formatNumber(variant.gia_ban)} onChange={(e) => updateVariant(index, "gia_ban", parseCurrencyInput(e.target.value))} required className="bg-white" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>}
+          {values.bien_the.length > 0 && <div className="hidden overflow-x-auto rounded-lg border border-slate-200 md:block">
             <table className="app-data-table w-full min-w-[900px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-3">Thuộc tính</th><th className="px-3 py-3">Mã SKU</th><th className="px-3 py-3">Giá nhập</th><th className="px-3 py-3">Giá bán</th><th className="px-3 py-3">Trạng thái</th></tr></thead>
               <tbody className="divide-y divide-slate-100">

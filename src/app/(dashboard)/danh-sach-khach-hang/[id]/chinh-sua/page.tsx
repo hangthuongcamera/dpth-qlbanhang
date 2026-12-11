@@ -36,7 +36,7 @@ export default async function EditCustomerPage({
   return (
     <div className="space-y-4 md:space-y-6 app-page">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="hidden text-2xl font-semibold tracking-tight text-slate-900 md:block">
           Chỉnh sửa khách hàng
         </h1>
 

@@ -6,8 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   Search,
   Plus,
-  ChevronLeft,
-  ChevronRight,
   Pencil,
   UserRound,
   Trash2,
@@ -16,10 +14,18 @@ import {
   LoaderCircle,
   CheckCircle2,
   XCircle,
-  ChevronDown,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ListPagination } from "@/components/ui/list-pagination";
 import {
   Table,
   TableBody,
@@ -124,11 +130,7 @@ const getInitial = (name: string) => {
     router.push(query ? `/danh-sach-khach-hang?${query}` : "/danh-sach-khach-hang");
   };
 
-  const handlePageSizeChange = (
-    event: React.ChangeEvent<HTMLSelectElement>,
-  ) => {
-    const nextPageSize = Number(event.target.value);
-
+  const handlePageSizeChange = (nextPageSize: number) => {
     const params = buildParams({ page: 1, pageSize: nextPageSize });
 
     // Khi đổi số lượng, trở về trang đầu tiên.
@@ -286,18 +288,6 @@ const getInitial = (name: string) => {
     </span>
   );
 
-  const visiblePages = Array.from(
-    new Set(
-      [
-        1,
-        totalPages,
-        currentPage - 1,
-        currentPage,
-        currentPage + 1,
-      ].filter((page) => page >= 1 && page <= totalPages),
-    ),
-  ).sort((a, b) => a - b);
-
   return (
     <div className="min-w-0 space-y-4">
       {/* Thông báo */}
@@ -401,7 +391,7 @@ const getInitial = (name: string) => {
         </div>
       </div>
       {/* Thẻ khách hàng trên điện thoại */}
-      <div className="!mt-3 space-y-[6px] md:hidden">
+      <div className="!mt-3 space-y-3 md:hidden">
         {customers.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center">
             <UserRound className="mx-auto h-10 w-10 text-slate-300" />
@@ -416,9 +406,9 @@ const getInitial = (name: string) => {
           customers.map((customer) => (
             <div
               key={customer.id}
-              className="min-w-0 rounded-xl border border-slate-200 bg-white px-[10px] py-[5px] shadow-sm"
+              className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
             >
-              <div className="flex items-start">
+              <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-sm font-semibold text-slate-900">
                     {customer.ten_khach_hang}{customer.so_dien_thoai ? ` - ${customer.so_dien_thoai}` : ""}
@@ -428,13 +418,11 @@ const getInitial = (name: string) => {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="icon"
-                    data-app-compact-mobile="true"
-                    className="h-[30px] w-[30px]"
                     onClick={() => handleEdit(customer.id)}
                     title="Chỉnh sửa khách hàng"
                     aria-label={`Chỉnh sửa ${customer.ten_khach_hang}`}
@@ -446,8 +434,7 @@ const getInitial = (name: string) => {
                     type="button"
                     variant="outline"
                     size="icon"
-                    data-app-compact-mobile="true"
-                    className="h-[30px] w-[30px] border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                    className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
                     onClick={() => openDeleteDialog(customer)}
                     title="Xóa khách hàng"
                     aria-label={`Xóa ${customer.ten_khach_hang}`}
@@ -457,13 +444,10 @@ const getInitial = (name: string) => {
                 </div>
               </div>
 
-              {/* Thông tin liên hệ */}
-              {/* Công nợ và hạn mức */}
-              <div className="mt-3 pr-3">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="text-xs text-slate-500">Công nợ hiện tại</span>
-                  <span className="text-right text-sm">{renderDebt(customer.cong_no_hien_tai)}</span>
-                </div>
+              {/* Công nợ */}
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-2.5">
+                <span className="text-xs text-slate-500">Công nợ hiện tại</span>
+                <span className="text-right text-sm">{renderDebt(customer.cong_no_hien_tai)}</span>
               </div>
             </div>
           ))
@@ -565,170 +549,38 @@ const getInitial = (name: string) => {
       </div>
 
       {/* Thanh phân trang và chọn số dòng */}
-      <div className="!mt-3 border-t border-slate-200 pt-3 md:pt-4">
-        <div className="flex min-w-0 items-center justify-between gap-2 md:hidden">
-          <p className="min-w-0 whitespace-nowrap text-xs text-slate-500">
-            {totalCount === 0
-              ? "0 khách"
-              : `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, totalCount)} / ${totalCount}`}
-          </p>
-          <select
-            aria-label="Số khách hàng mỗi trang"
-            value={pageSize}
-            onChange={handlePageSizeChange}
-            className="h-8 min-w-0 rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-slate-700"
-          >
-            <option value={10}>10 / trang</option>
-            <option value={20}>20 / trang</option>
-            <option value={50}>50 / trang</option>
-            <option value={100}>100 / trang</option>
-          </select>
-          <div className="flex shrink-0 items-center gap-1">
-            <Button type="button" variant="outline" size="icon-sm" aria-label="Trang trước" disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="whitespace-nowrap text-xs text-slate-600">{currentPage}/{totalPages}</span>
-            <Button type="button" variant="outline" size="icon-sm" aria-label="Trang sau" disabled={currentPage >= totalPages} onClick={() => goToPage(currentPage + 1)}>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-
-        <div className="hidden md:flex md:items-center md:justify-between">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
-          <p className="text-sm text-slate-500">
-            {totalCount === 0
-              ? "Chưa có dữ liệu"
-              : `Hiển thị ${(currentPage - 1) * pageSize + 1}–${Math.min(
-                  currentPage * pageSize,
-                  totalCount,
-                )} trong ${totalCount} khách hàng`}
-          </p>
-
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="customer-page-size"
-              className="whitespace-nowrap text-sm text-slate-500"
-            >
-              Hiển thị
-            </label>
-
-            <div className="relative">
-              <select
-                id="customer-page-size"
-                value={pageSize}
-                onChange={handlePageSizeChange}
-                className="h-9 appearance-none rounded-md border border-slate-200 bg-white py-1 pl-3 pr-8 text-sm font-medium text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
-
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            </div>
-
-            <span className="whitespace-nowrap text-sm text-slate-500">
-              / trang
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1">
-          <Button
-            type="button"
-            variant="outline"
-            size="md"
-            disabled={currentPage <= 1}
-            onClick={() => goToPage(currentPage - 1)}
-          >
-            Trước
-          </Button>
-
-          {visiblePages.map((page, index) => {
-            const previousPage = visiblePages[index - 1];
-
-            return (
-              <span key={page} className="contents">
-                {previousPage !== undefined &&
-                  page - previousPage > 1 && (
-                    <span className="px-1 text-sm text-slate-400">
-                      …
-                    </span>
-                  )}
-
-                <Button
-                  type="button"
-                  size="md"
-                  variant={page === currentPage ? "default" : "outline"}
-                  aria-current={page === currentPage ? "page" : undefined}
-                  aria-label={`Trang ${page}`}
-                  onClick={() => goToPage(page)}
-                >
-                  {page}
-                </Button>
-              </span>
-            );
-          })}
-
-          <Button
-            type="button"
-            variant="outline"
-            size="md"
-            disabled={currentPage >= totalPages}
-            onClick={() => goToPage(currentPage + 1)}
-          >
-            Sau
-          </Button>
-        </div>
-        </div>
-      </div>
+      <ListPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        pageSize={pageSize}
+        itemLabel="khách hàng"
+        onPageChange={goToPage}
+        onPageSizeChange={handlePageSizeChange}
+        className="!mt-3"
+      />
 
       {/* Hộp thoại xác nhận xóa */}
-      {customerToDelete && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              closeDeleteDialog();
-            }
-          }}
-        >
-          <div className="absolute inset-0 bg-black/50 animate-in fade-in-0 duration-200" />
-
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="delete-dialog-title"
-            aria-describedby="delete-dialog-description"
-            className="relative z-10 w-full max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-2xl animate-in fade-in-0 slide-in-from-bottom-4 zoom-in-95 duration-300 md:p-6"
-          >
+      <Dialog open={Boolean(customerToDelete)} onOpenChange={(open) => { if (!open) closeDeleteDialog(); }}>
+        <DialogContent className="md:max-w-md">
+          <DialogHeader>
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50">
                 <AlertTriangle className="h-5 w-5 text-red-600" />
               </div>
-
-              <div className="min-w-0 flex-1">
-                <h3
-                  id="delete-dialog-title"
-                  className="text-lg font-semibold text-slate-900"
-                >
+              <div className="min-w-0 flex-1 space-y-2">
+                <DialogTitle>
                   {customerHasHistory ? "Không thể xóa khách hàng" : "Xóa khách hàng?"}
-                </h3>
-                <p
-                  id="delete-dialog-description"
-                  className="mt-2 text-sm leading-6 text-slate-600"
-                >
-                  {customerHasHistory ? (
+                </DialogTitle>
+                <DialogDescription>
+                  {customerToDelete && customerHasHistory ? (
                     <>
                       Khách hàng{" "}
                       <span className="font-semibold text-slate-900">{customerToDelete.ten_khach_hang}</span>
                       {" "}đã có đơn hàng, phiếu thu hoặc giao dịch công nợ nên không thể xóa cứng. Chuyển sang Ngừng hoạt động sẽ giữ nguyên lịch sử và ngăn tạo đơn mới.
                       {customerToDelete.trang_thai ? "" : " Khách hàng hiện đã Ngừng hoạt động."}
                     </>
-                  ) : (
+                  ) : customerToDelete ? (
                     <>
                       Bạn có chắc chắn muốn xóa khách hàng{" "}
                       <span className="font-semibold text-slate-900">
@@ -736,67 +588,56 @@ const getInitial = (name: string) => {
                       </span>
                       ? Chỉ khách chưa phát sinh đơn hàng, phiếu thu hoặc công nợ mới được xóa.
                     </>
-                  )}
-                </p>
+                  ) : null}
+                </DialogDescription>
               </div>
-
-              <button
-                type="button"
-                onClick={closeDeleteDialog}
-                disabled={isDeleting}
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
-                aria-label="Đóng hộp thoại"
-              >
-                <X className="h-5 w-5" />
-              </button>
             </div>
+          </DialogHeader>
 
-            <div className="app-form-actions mt-4 md:mt-6">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isDeleting}
-                onClick={closeDeleteDialog}
-                className="w-full md:w-auto"
-              >
-                {customerHasHistory && !customerToDelete.trang_thai ? "Đóng" : "Hủy"}
-              </Button>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isDeleting}
+              onClick={closeDeleteDialog}
+            >
+              {customerHasHistory && customerToDelete && !customerToDelete.trang_thai ? "Đóng" : "Hủy"}
+            </Button>
 
-              {customerHasHistory ? (
-                customerToDelete.trang_thai ? (
-                  <Button
-                    type="button"
-                    disabled={isDeleting}
-                    onClick={handleDeactivate}
-                    className="w-full bg-amber-600 text-white hover:bg-amber-700 md:w-auto"
-                  >
-                    {isDeleting ? "Đang cập nhật..." : "Chuyển sang Ngừng hoạt động"}
-                  </Button>
-                ) : null
-              ) : (
+            {customerHasHistory ? (
+              customerToDelete?.trang_thai ? (
                 <Button
                   type="button"
                   disabled={isDeleting}
-                  onClick={handleDelete}
-                  className="w-full bg-red-600 text-white hover:bg-red-700 md:w-auto"
+                  onClick={handleDeactivate}
+                  className="bg-amber-600 text-white hover:bg-amber-700"
                 >
-                  {isDeleting ? (
-                    <>
-                      <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                      Đang xóa...
-                    </>
-                  ) : (
-                    <>
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Xóa khách hàng
-                    </>
-                  )}
+                  {isDeleting ? "Đang cập nhật..." : "Chuyển sang Ngừng hoạt động"}
                 </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+              ) : null
+            ) : (
+              <Button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleDelete}
+                className="bg-red-600 text-white hover:bg-red-700"
+              >
+                {isDeleting ? (
+                  <>
+                    <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                    Đang xóa...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Xóa khách hàng
+                  </>
+                )}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

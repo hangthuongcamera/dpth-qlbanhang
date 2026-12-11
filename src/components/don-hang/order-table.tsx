@@ -16,7 +16,16 @@ import {
   X,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { ListPagination } from "@/components/ui/list-pagination";
 import {
   Table,
   TableBody,
@@ -225,28 +234,23 @@ export function OrderTable({
     }
   };
 
-  const startIndex = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const endIndex = Math.min(currentPage * pageSize, totalCount);
-
   return (
     <div className="space-y-4">
       <OrderNotificationToast />
 
       {/* Top Header & Actions */}
       <div className="app-list-actions">
-        <div className="flex flex-wrap items-center gap-2 md:ml-auto">
-          <Link href="/don-dat-hang" className={buttonVariants({ variant: "outline" })}>
-            + Đơn đặt hàng
-          </Link>
-          <Link href="/ban-nhanh" target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
-            + Bán nhanh
-          </Link>
-        </div>
+        <Link href="/don-dat-hang" className={buttonVariants({ variant: "outline" })}>
+          + Đơn đặt hàng
+        </Link>
+        <Link href="/ban-nhanh" target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
+          + Bán nhanh
+        </Link>
       </div>
 
       {/* Filters Card */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_180px_190px_auto] md:items-center md:gap-3">
+        <div className="relative grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_180px_190px_auto] md:items-center md:gap-3">
           <div className="relative col-span-2 min-w-0 md:col-span-1">
             <Search className="app-search-icon" />
             <Input
@@ -261,19 +265,20 @@ export function OrderTable({
             {searchInput && (
               <button
                 type="button"
+                aria-label="Xóa tìm kiếm đơn hàng"
                 onClick={() => {
                   setSearchInput("");
                   const params = buildParams({ page: 1, search: "" });
                   navigateWithParams(params);
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-0.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded text-slate-400 hover:text-slate-600"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
 
-          <div className="relative min-w-0">
+          <div className="static min-w-0 md:relative">
             <Button
               type="button"
               variant="outline"
@@ -291,7 +296,7 @@ export function OrderTable({
               <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
             </Button>
             {dateMenuOpen && (
-              <div id="order-date-filter-menu" className="absolute left-0 top-full z-40 mt-1 w-[min(21rem,calc(100vw-2rem))] rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
+              <div id="order-date-filter-menu" className="absolute inset-x-0 top-full z-40 mt-1 rounded-lg border border-slate-200 bg-white p-2 shadow-lg md:inset-x-auto md:left-0 md:w-84">
                 <div className="grid gap-1">
                   <button type="button" onClick={() => applyQuickDate("today")} className="rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">Hôm nay</button>
                   <button type="button" onClick={() => applyQuickDate("last7days")} className="rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">7 ngày gần nhất</button>
@@ -331,7 +336,7 @@ export function OrderTable({
             </select>
           </div>
 
-          <div className="relative col-span-2 min-w-0 md:col-span-1">
+          <div className="static col-span-2 min-w-0 md:relative md:col-span-1">
             <Button
               type="button"
               variant="outline"
@@ -347,7 +352,7 @@ export function OrderTable({
               <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
             </Button>
             {otherFiltersOpen && (
-              <div id="order-more-filters" className="absolute right-0 top-full z-40 mt-1 grid w-[min(21rem,calc(100vw-2rem))] gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+              <div id="order-more-filters" className="absolute inset-x-0 top-full z-40 mt-1 grid gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-lg md:inset-x-auto md:right-0 md:w-84">
                 <label className="grid gap-1.5 text-sm font-medium text-slate-700">
                   Loại đơn
                   <select value={orderType} onChange={(e) => navigateWithParams(buildParams({ page: 1, orderType: e.target.value }))} className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
@@ -571,23 +576,22 @@ export function OrderTable({
                 </div>
 
                 {/* Nút hành động trên mobile */}
-                <div className="flex items-center justify-end gap-2 pt-1">
+                <div className="grid grid-cols-2 gap-2 pt-1">
                   <Link
                     href={`/danh-sach-don-hang/${order.id}`}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50"
+                    className={buttonVariants({ variant: "outline", className: "h-10 w-full" })}
                   >
-                    <Eye className="h-3.5 w-3.5 text-slate-500" />
+                    <Eye className="h-4 w-4 text-slate-500" />
                     Xem chi tiết
                   </Link>
 
                   <Button
                     type="button"
                     variant="outline"
-                    size="md"
                     onClick={() => openDeleteModal(order)}
-                    className="text-xs text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 h-8 px-3"
+                    className="h-10 w-full border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
                   >
-                    <Trash2 className="mr-1 h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                     Xóa
                   </Button>
                 </div>
@@ -604,160 +608,78 @@ export function OrderTable({
 
 
         {/* Pagination Footer */}
-        <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-600 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2">
-            <span>
-              Hiển thị <strong>{startIndex}</strong> - <strong>{endIndex}</strong> trên{" "}
-              <strong>{totalCount}</strong> đơn hàng
-            </span>
-            <span className="text-slate-300">|</span>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs text-slate-500">Mỗi trang:</span>
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  const nextPageSize = Number(e.target.value);
-                  const params = buildParams({ page: 1, pageSize: nextPageSize });
-                  navigateWithParams(params);
-                }}
-                className="h-8 rounded border border-slate-200 bg-white px-2 text-xs font-medium focus:border-primary focus:outline-none"
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
-            </div>
-          </div>
-
-          {totalPages > 1 && (
-            <div className="flex items-center gap-1 self-center md:self-auto">
-              <Button
-                type="button"
-                variant="outline"
-                size="md"
-                disabled={currentPage <= 1}
-                onClick={() => {
-                  const params = buildParams({ page: currentPage - 1 });
-                  navigateWithParams(params);
-                }}
-                className="h-8 px-2 text-xs"
-              >
-                Trước
-              </Button>
-
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
-                .reduce<number[]>((acc, p) => {
-                  if (acc.length && p - acc[acc.length - 1] > 1) {
-                    acc.push(-1); // Ellipsis flag
-                  }
-                  acc.push(p);
-                  return acc;
-                }, [])
-                .map((p, idx) => {
-                  if (p === -1) {
-                    return (
-                      <span key={`ellipsis-${idx}`} className="px-1 text-slate-400">
-                        ...
-                      </span>
-                    );
-                  }
-                  return (
-                    <Button
-                      key={p}
-                      type="button"
-                      variant={p === currentPage ? "default" : "outline"}
-                      size="md"
-                      onClick={() => {
-                        const params = buildParams({ page: p });
-                        navigateWithParams(params);
-                      }}
-                      className="h-8 w-8 p-0 text-xs"
-                    >
-                      {p}
-                    </Button>
-                  );
-                })}
-
-              <Button
-                type="button"
-                variant="outline"
-                size="md"
-                disabled={currentPage >= totalPages}
-                onClick={() => {
-                  const params = buildParams({ page: currentPage + 1 });
-                  navigateWithParams(params);
-                }}
-                className="h-8 px-2 text-xs"
-              >
-                Sau
-              </Button>
-            </div>
-          )}
+        <div className="px-4 pb-3">
+          <ListPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalCount={totalCount}
+            pageSize={pageSize}
+            itemLabel="đơn hàng"
+            onPageChange={(nextPage) => navigateWithParams(buildParams({ page: nextPage }))}
+            onPageSizeChange={(nextSize) => navigateWithParams(buildParams({ page: 1, pageSize: nextSize }))}
+          />
         </div>
       </div>
 
       {/* Delete Confirmation Modal */}
-      {orderToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-xl bg-white p-4 md:p-6 shadow-xl animate-in zoom-in-95 duration-200">
-            <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
-                <AlertTriangle className="h-6 w-6" />
+      <Dialog open={Boolean(orderToDelete)} onOpenChange={(open) => { if (!open) closeDeleteModal(); }}>
+        <DialogContent className="md:max-w-md">
+          <DialogHeader>
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+                <AlertTriangle className="h-5 w-5" />
               </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-semibold text-slate-900">
-                  Xóa đơn hàng {orderToDelete.ma_don_hang}?
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              <div className="min-w-0 flex-1 space-y-2">
+                <DialogTitle>Xóa đơn hàng {orderToDelete?.ma_don_hang}?</DialogTitle>
+                <DialogDescription>
                   Bạn có chắc chắn muốn xóa đơn hàng{" "}
-                  <strong className="text-slate-900">{orderToDelete.ma_don_hang}</strong> của khách hàng{" "}
-                  <strong className="text-slate-900">{orderToDelete.khach_hang?.ten_khach_hang ?? "Khách"}</strong>?
-                </p>
-                <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 leading-relaxed">
-                  <strong>Quy định kế toán:</strong> Chỉ cho phép xóa đơn hàng khi chưa phát sinh giao dịch thu tiền. Nếu đơn đã có tiền thu, bạn cần chuyển trạng thái sang <strong>Đã hủy</strong>.
-                </div>
+                  <strong className="text-slate-900">{orderToDelete?.ma_don_hang}</strong> của khách hàng{" "}
+                  <strong className="text-slate-900">{orderToDelete?.khach_hang?.ten_khach_hang ?? "Khách"}</strong>?
+                </DialogDescription>
               </div>
             </div>
+          </DialogHeader>
 
-            {deleteError && (
-              <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                {deleteError}
-              </div>
-            )}
-
-            <div className="app-form-actions mt-4 md:mt-6">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={closeDeleteModal}
-                disabled={isDeleting}
-              >
-                Hủy bỏ
-              </Button>
-              <Button
-                type="button"
-                className="bg-red-600 text-white hover:bg-red-700"
-                onClick={handleConfirmDelete}
-                disabled={isDeleting}
-              >
-                {isDeleting ? (
-                  <>
-                    <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                    Đang xóa...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Xác nhận xóa
-                  </>
-                )}
-              </Button>
-            </div>
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 leading-relaxed">
+            <strong>Quy định kế toán:</strong> Chỉ cho phép xóa đơn hàng khi chưa phát sinh giao dịch thu tiền. Nếu đơn đã có tiền thu, bạn cần chuyển trạng thái sang <strong>Đã hủy</strong>.
           </div>
-        </div>
-      )}
+
+          {deleteError && (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              {deleteError}
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeDeleteModal}
+              disabled={isDeleting}
+            >
+              Hủy bỏ
+            </Button>
+            <Button
+              type="button"
+              className="bg-red-600 text-white hover:bg-red-700"
+              onClick={handleConfirmDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <>
+                  <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                  Đang xóa...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Xác nhận xóa
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
