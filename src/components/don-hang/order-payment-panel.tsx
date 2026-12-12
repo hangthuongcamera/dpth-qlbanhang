@@ -54,7 +54,7 @@ export function OrderPaymentPanel({ orderId, orderCode, customerName, remaining,
         required
       />
     </label>
-    <label className="grid gap-1.5 text-sm font-medium">Phương thức thanh toán<select value={method} onChange={(event) => setMethod(event.target.value)} className="h-10 rounded-md border border-slate-200 bg-white px-3 font-normal"><option value="tien_mat">Tiền mặt</option><option value="chuyen_khoan">Chuyển khoản</option><option value="the">Thẻ</option><option value="vi_dien_tu">Ví điện tử</option><option value="khac">Khác</option></select></label>
+    <label className="grid min-w-0 gap-1.5 text-sm font-medium">Phương thức thanh toán<select value={method} onChange={(event) => setMethod(event.target.value)} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"><option value="tien_mat">Tiền mặt</option><option value="chuyen_khoan">Chuyển khoản</option><option value="the">Thẻ</option><option value="vi_dien_tu">Ví điện tử</option><option value="khac">Khác</option></select></label>
     <Button type="submit" disabled={saving || amount <= 0 || amount > remaining || (orderType === "dat_hang" && amount !== remaining)}>{saving ? "Đang lưu..." : orderType === "dat_hang" ? "Thanh toán phần còn lại" : "Ghi nhận thanh toán"}</Button>
   </form>
   <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>

@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Image as ImageIcon, Save, Search, Trash2 } from "lucide-react";
+import { Image as ImageIcon, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { taoDonHang } from "@/lib/supabase/don-hang-actions";
 import { notifyOrder, OrderNotificationToast, setPendingOrderNotification } from "@/components/don-hang/order-notification-toast";
 import { formatCurrency, formatNumber, parseCurrencyInput } from "@/types/don-hang";
@@ -308,25 +309,23 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
     return () => clearTimeout(timer);
   }, [pos, hasPosHeader]);
 
-  return <><form ref={formRef} onSubmit={submit} className="space-y-4">
+  return <><form ref={formRef} onSubmit={submit} className={pos ? "" : "space-y-4"}>
     {!onPosComplete && <OrderNotificationToast />}
     {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
     {pos && posHeaderTarget && hasPosHeader && createPortal(<div className="flex h-[54px] min-w-0 flex-1 items-center gap-3">
       <div className="relative hidden w-[38%] min-w-32 shrink-0 lg:block">
-        <Search aria-hidden="true" className="app-search-icon" />
-        <Input id={inputId("product-search-input")} ref={productSearchInputRef} value={productSearch} onFocus={() => setProductSearchOpen(true)} onClick={() => setProductSearchOpen(true)} onBlur={() => window.setTimeout(() => setProductSearchOpen(false), 200)} onChange={(event) => { setProductSearch(event.target.value); setProductSearchOpen(true); if (fieldErrors.lines) setFieldErrors((current) => ({ ...current, lines: "" })); }} placeholder="Thêm sản phẩm (F3)" autoComplete="off" aria-label="Tìm mã, SKU hoặc tên sản phẩm" className="app-search-input text-sm placeholder:text-slate-400" />
+        <SearchInput id={inputId("product-search-input")} ref={productSearchInputRef} value={productSearch} onFocus={() => setProductSearchOpen(true)} onClick={() => setProductSearchOpen(true)} onBlur={() => window.setTimeout(() => setProductSearchOpen(false), 200)} onChange={(event) => { setProductSearch(event.target.value); setProductSearchOpen(true); if (fieldErrors.lines) setFieldErrors((current) => ({ ...current, lines: "" })); }} placeholder="Thêm sản phẩm (F3)" autoComplete="off" aria-label="Tìm mã, SKU hoặc tên sản phẩm" className="text-sm placeholder:text-slate-400" />
         {fieldErrors.lines && <p className="absolute left-0 top-full z-40 mt-1 whitespace-nowrap rounded bg-white px-2 py-1 text-xs text-red-500 shadow">{fieldErrors.lines}</p>}
         {productSearchOpen && <div className="absolute inset-x-0 top-full z-40 mt-1 max-h-72 min-w-64 overflow-y-auto rounded-lg border bg-white py-1 text-slate-900 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm text-slate-900 hover:bg-slate-50"><span className="block font-medium text-slate-900">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}</span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
       </div>
       {posTabsHeader}
     </div>, posHeaderTarget)}
-    <div className={pos ? "grid items-start gap-3 lg:h-[calc(100vh-54px)] lg:min-h-[calc(100vh-54px)] lg:items-stretch lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.4fr)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-2 lg:gap-y-0" : "space-y-4"}>
+    <div className={pos ? "grid items-start gap-3 lg:min-h-[calc(100vh-54px)] lg:items-stretch lg:grid-cols-[minmax(0,1fr)_minmax(310px,360px)] xl:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-2 lg:gap-y-0" : "space-y-4"}>
     <section className={`grid ${pos ? "gap-3 p-3 lg:gap-1 lg:p-4 lg:pb-0" : "gap-3 p-4"} border bg-white ${pos ? "order-1 grid-cols-1 rounded-xl lg:order-none lg:col-start-2 lg:row-start-1 lg:rounded-none lg:border-x lg:border-t lg:border-b-0" : "rounded-xl md:grid-cols-2"}`}>
       <div className={pos ? "relative min-w-0 lg:col-span-2" : "relative grid gap-1.5 text-sm font-medium"}>
         {!pos ? <label htmlFor={inputId("customer-input")} className="flex items-center gap-1 whitespace-nowrap">Khách hàng <span className="text-red-500">*</span></label> : <label htmlFor={inputId("customer-input")} className="mb-1.5 block text-sm font-medium text-slate-700 lg:hidden">Khách hàng</label>}
         <div className="relative min-w-0">
-          <Search aria-hidden="true" className={pos ? "app-search-icon lg:left-1 lg:h-3 lg:w-3" : "app-search-icon"} />
-          <Input
+          <SearchInput
             id={inputId("customer-input")}
             ref={customerInputRef}
             value={customerSearch}
@@ -343,9 +342,11 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
             }}
             placeholder="Chọn hoặc gõ tìm khách hàng..."
             autoComplete="off"
-            className={`${pos ? "app-search-input lg:h-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:pl-6 lg:pr-1 lg:text-sm lg:shadow-none lg:focus-visible:ring-0" : "app-search-input"} ${fieldErrors.customer ? "app-search-input--error" : ""}`}
+            hasError={Boolean(fieldErrors.customer)}
+            iconClassName={pos ? "lg:left-1 lg:h-3 lg:w-3" : undefined}
+            className={pos ? "lg:h-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:pl-6 lg:pr-1 lg:text-sm lg:shadow-none lg:focus-visible:ring-0" : undefined}
           />
-          {fieldErrors.customer && <p className="text-xs text-red-500">{fieldErrors.customer}</p>}
+          {fieldErrors.customer && <p className="mt-1 text-xs text-red-500">{fieldErrors.customer}</p>}
           {customerSearchOpen && customerMatches.length > 0 && <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{customerMatches.map((item) => <button type="button" key={item.id} onMouseDown={(event) => event.preventDefault()} onClick={() => changeCustomer(item.id)} className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${customerId === item.id ? "bg-primary/10 font-medium text-primary" : ""}`}><div className="flex items-center justify-between"><span className="font-medium">{item.ten_khach_hang}</span><span className="text-xs text-slate-500">{item.ma_khach_hang}</span></div>{item.so_dien_thoai && <div className="text-xs text-slate-400">SĐT: {item.so_dien_thoai}</div>}</button>)}</div>}
         </div>
       </div>
@@ -404,8 +405,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
         <div className="relative grid gap-1.5 text-sm font-medium">
           <label htmlFor={inputId("product-search-input-mobile")} className="text-sm font-medium text-slate-700">Thêm sản phẩm</label>
           <div className="relative">
-            <Search aria-hidden="true" className="app-search-icon" />
-            <Input
+            <SearchInput
               id={inputId("product-search-input-mobile")}
               ref={mobileProductSearchInputRef}
               value={productSearch}
@@ -419,7 +419,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
               }}
               placeholder="Tìm mã, SKU hoặc tên sản phẩm..."
               autoComplete="off"
-              className={fieldErrors.lines ? "app-search-input app-search-input--error" : "app-search-input"}
+              hasError={Boolean(fieldErrors.lines)}
             />
             {fieldErrors.lines && <p className="mt-1 text-xs text-red-500">{fieldErrors.lines}</p>}
             {productSearchOpen && <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"><span className="block font-medium">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}</span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
@@ -427,42 +427,43 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
         </div>
       </div>}
       {!pos && <div className="p-4">
-        <div className="relative grid gap-1.5 text-sm font-medium">
+        <div className="grid gap-1.5 text-sm font-medium">
           <label htmlFor={inputId("product-search-input")} className="flex items-center gap-1">{pos ? "Tìm mã, SKU hoặc tên sản phẩm" : "Tìm sản phẩm"} <span className="text-red-500">*</span></label>
-          <Search aria-hidden="true" className="app-search-icon" />
-          <Input
-            id={inputId("product-search-input")}
-            ref={productSearchInputRef}
-            value={productSearch}
-            onFocus={() => setProductSearchOpen(true)}
-            onClick={() => setProductSearchOpen(true)}
-            onBlur={() => window.setTimeout(() => setProductSearchOpen(false), 200)}
-            onChange={(event) => {
-              setProductSearch(event.target.value);
-              setProductSearchOpen(true);
-              if (fieldErrors.lines) setFieldErrors((current) => ({ ...current, lines: "" }));
-            }}
-            placeholder={pos ? "Nhập mã sản phẩm, SKU hoặc tên…" : "Chọn hoặc gõ mã, SKU, tên sản phẩm..."}
-            autoComplete="off"
-            className={fieldErrors.lines ? "app-search-input app-search-input--error" : "app-search-input"}
-          />
+          <div className="relative">
+            <SearchInput
+              id={inputId("product-search-input")}
+              ref={productSearchInputRef}
+              value={productSearch}
+              onFocus={() => setProductSearchOpen(true)}
+              onClick={() => setProductSearchOpen(true)}
+              onBlur={() => window.setTimeout(() => setProductSearchOpen(false), 200)}
+              onChange={(event) => {
+                setProductSearch(event.target.value);
+                setProductSearchOpen(true);
+                if (fieldErrors.lines) setFieldErrors((current) => ({ ...current, lines: "" }));
+              }}
+              placeholder={pos ? "Nhập mã sản phẩm, SKU hoặc tên…" : "Chọn hoặc gõ mã, SKU, tên sản phẩm..."}
+              autoComplete="off"
+              hasError={Boolean(fieldErrors.lines)}
+            />
+            {productSearchOpen && <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"><span className="block font-medium">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}</span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
+          </div>
           {fieldErrors.lines && <p className="text-xs text-red-500">{fieldErrors.lines}</p>}
-          {productSearchOpen && <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"><span className="block font-medium">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}</span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
         </div>
       </div>}
       {/* Desktop Table View */}
       <div className={pos ? "hidden overflow-x-auto px-3 pb-3 lg:flex lg:flex-1 lg:flex-col" : "hidden overflow-x-auto px-4 pb-4 md:block"}>
-        {(!pos || lines.length > 0) && <table className={pos ? "w-full min-w-[900px] table-fixed text-left text-sm" : "w-full min-w-[700px] text-left text-sm"}>
+        {(!pos || lines.length > 0) && <table className={pos ? "w-full min-w-[700px] xl:min-w-0 table-fixed text-left text-sm" : "w-full min-w-[700px] text-left text-sm"}>
           <thead className={pos ? "bg-white text-xs text-black" : "bg-slate-50 text-xs text-slate-500"}>
             <tr>
-              {pos && <th className="w-20 px-2 py-2 text-center">STT</th>}
-              {pos && <th className="w-16 px-2 py-2">Ảnh SP</th>}
-              {pos && <th className="w-24 px-2 py-2">Mã SKU</th>}
+              {pos && <th className="w-16 px-2 py-2 text-center">STT</th>}
+              {pos && <th className="w-14 px-2 py-2">Ảnh SP</th>}
+              {pos && <th className="w-20 px-2 py-2">Mã SKU</th>}
               <th className="px-3 py-2">Sản phẩm / biến thể</th>
-              {pos && <th className="w-24 px-2 py-2">Đơn vị</th>}
-              <th className={pos ? "w-24 px-2 py-2 text-center" : "px-3 py-2"}>Số lượng</th>
-              <th className={pos ? "w-32 px-2 py-2 text-right" : "px-3 py-2 text-right"}>Đơn giá</th>
-              <th className={pos ? "w-36 px-3 py-2 text-right" : "px-3 py-2 text-right"}>Thành tiền</th>
+              {pos && <th className="w-16 px-2 py-2">Đơn vị</th>}
+              <th className={pos ? "w-20 px-2 py-2 text-center" : "px-3 py-2"}>Số lượng</th>
+              <th className={pos ? "w-28 px-2 py-2 text-right" : "px-3 py-2 text-right"}>Đơn giá</th>
+              <th className={pos ? "w-32 px-3 py-2 text-right" : "px-3 py-2 text-right"}>Thành tiền</th>
               {!pos && <th />}
             </tr>
           </thead>
@@ -631,7 +632,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
         />{pos && <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500 lg:right-1">₫</span>}</span>
         {fieldErrors.paymentAmount && <p className="text-xs text-red-500">{fieldErrors.paymentAmount}</p>}</div>
       </div>
-      <label className={pos ? posFieldRowClass : "grid gap-1.5 text-sm font-medium"}><span className={pos ? "whitespace-nowrap" : ""}>Phương thức thanh toán</span><select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} className={`${pos ? `${lineInputClass} cursor-pointer font-normal outline-none lg:h-7` : "h-10 rounded-md border border-slate-200 bg-white px-3 font-normal"}`}><option value="tien_mat">Tiền mặt</option><option value="chuyen_khoan">Chuyển khoản</option><option value="the">Thẻ</option><option value="vi_dien_tu">Ví điện tử</option><option value="khac">Khác</option></select></label>
+      <label className={pos ? posFieldRowClass : "grid gap-1.5 text-sm font-medium"}><span className={pos ? "whitespace-nowrap" : ""}>Phương thức thanh toán</span><select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} className={`${pos ? `${lineInputClass} cursor-pointer font-normal outline-none lg:h-7` : "h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"}`}><option value="tien_mat">Tiền mặt</option><option value="chuyen_khoan">Chuyển khoản</option><option value="the">Thẻ</option><option value="vi_dien_tu">Ví điện tử</option><option value="khac">Khác</option></select></label>
       {orderType === "ban_nhanh" && <div className={`md:col-span-2 flex justify-between ${pos ? "min-h-7 items-center text-sm lg:h-6" : "text-sm"}`}><span>{paymentAmount < total ? "Còn nợ" : "Tiền thừa trả khách"}</span>{pos ? <span className="relative ml-auto block w-36 shrink-0 pr-6 text-right font-semibold lg:w-32"><span>{formatNumber(paymentAmount < total ? total - paymentAmount : changeDue)}</span><span className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-xs text-slate-500">₫</span></span> : <strong>{formatCurrency(paymentAmount < total ? total - paymentAmount : changeDue)}</strong>}</div>}
       {orderType === "dat_hang" && <p className="md:col-span-2 text-sm text-slate-500">Đơn đặt hàng có thể đặt cọc hoặc không cọc (0đ); phần còn lại sẽ thu khi giao hàng / hoàn tất đơn.</p>}
       </div>

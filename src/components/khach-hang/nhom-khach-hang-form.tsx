@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchInput } from "@/components/ui/search-input";
 import { capNhatNhomKhachHang, capNhatThanhVienNhom, ganKhachHangVaoNhom, taoNhomKhachHang, type KhachHangTrongNhom, type NhomKhachHang } from "@/lib/supabase/nhom-khach-hang-actions";
 import { normalizeVietnameseSearch } from "@/lib/search/normalize-vietnamese";
 
@@ -72,7 +73,7 @@ export function NhomKhachHangForm({
   }
 
   return (
-    <form onSubmit={submit} className="w-full min-w-0 space-y-4 md:space-y-6">
+    <form onSubmit={submit} className="mx-auto w-full max-w-5xl min-w-0 space-y-4 md:space-y-6">
       <section className="space-y-4 rounded-xl border bg-white p-4">
         <div className="space-y-2"><Label htmlFor="ten-nhom">Tên nhóm khách hàng <span className="text-red-600">*</span></Label><Input id="ten-nhom" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} placeholder="Nhập tên nhóm" required /></div>
         <div className="space-y-4 border-t pt-4">
@@ -80,8 +81,7 @@ export function NhomKhachHangForm({
           {group && !group.trang_thai && <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">Nhóm đang ngừng hoạt động nên không thể thêm khách hàng mới. Bạn vẫn có thể bỏ khách hàng khỏi nhóm.</p>}
           <div className="relative">
             <Label htmlFor="group-customer-search" className="sr-only">Tìm khách hàng để thêm vào nhóm</Label>
-            <Search aria-hidden="true" className="app-search-icon" />
-            <Input
+            <SearchInput
               id="group-customer-search"
               value={search}
               onFocus={() => setSearchOpen(true)}
@@ -91,7 +91,6 @@ export function NhomKhachHangForm({
                 setSearchOpen(true);
               }}
               placeholder="Tìm mã, tên, số điện thoại hoặc email"
-              className="app-search-input"
               role="combobox"
               aria-autocomplete="list"
               aria-expanded={searchOpen}
@@ -149,7 +148,7 @@ export function NhomKhachHangForm({
             </article>)}
           </div>
           <div className="hidden overflow-x-auto rounded-lg border md:block">
-            <table className="app-data-table w-full min-w-[760px] text-left text-sm">
+            <table className="app-data-table w-full min-w-[640px] lg:min-w-0 text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Mã khách hàng</th><th className="px-4 py-3">Tên khách hàng</th><th className="px-4 py-3">Số điện thoại</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Trạng thái</th><th className="px-4 py-3 text-right">Thao tác</th></tr></thead>
               <tbody className="divide-y divide-slate-100">{selectedCustomers.map((customer) => <tr key={customer.id}><td className="px-4 py-3 font-medium text-slate-700">{customer.ma_khach_hang}</td><td className="px-4 py-3">{customer.ten_khach_hang}</td><td className="px-4 py-3">{customer.so_dien_thoai || "—"}</td><td className="px-4 py-3">{customer.email || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${customer.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{customer.trang_thai ? "Đang hoạt động" : "Ngừng hoạt động"}</span></td><td className="px-4 py-3 text-right"><Button type="button" size="icon-sm" variant="outline" aria-label={`Bỏ khách hàng ${customer.ten_khach_hang} khỏi nhóm`} title="Bỏ khỏi nhóm" disabled={busy} className="border-red-200 text-red-700 hover:bg-red-50" onClick={() => toggleCustomer(customer.id)}><Trash2 className="h-4 w-4" /></Button></td></tr>)}{selectedCustomers.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-500">Chưa có khách hàng trong nhóm.</td></tr>}</tbody>
             </table>

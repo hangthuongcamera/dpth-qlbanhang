@@ -156,6 +156,12 @@
     min-height: 40px; border: 1px solid var(--input); border-radius: var(--radius-control);
     background-color: var(--card); padding-inline: 12px; color: var(--foreground); font-size: 14px;
   }
+  @media (min-width: 768px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])[class*="h-"],
+    select[class*="h-"] {
+      min-height: 0;
+    }
+  }
   textarea {
     min-height: 64px; border: 1px solid var(--input); border-radius: var(--radius-control);
     background-color: var(--card); padding: 8px 12px; color: var(--foreground); font-size: 14px; line-height: 1.5;
@@ -184,6 +190,26 @@
   .app-data-table tbody tr:hover { background-color: #f8fafc; }
   .app-data-table--compact th, .app-data-table--compact td { padding: 4px 8px; }
   .app-data-table td[colspan] { padding-block: 24px; text-align: center; color: var(--muted-foreground); }
+  .app-search-input {
+    display: block;
+    width: 100%;
+    height: 40px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    background-color: #fff;
+    padding: 0 0.75rem 0 2.25rem;
+    color: #0f172a;
+    font-size: var(--text-sm);
+    line-height: inherit;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .app-search-input::placeholder { color: #94a3b8; }
+  .app-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent); }
+  .app-search-input--clearable { padding-right: 2.5rem; }
+  .app-search-input--error,
+  .app-search-input--error:focus { border-color: #ef4444; box-shadow: 0 0 0 2px rgb(239 68 68 / 15%); }
+  .app-search-icon { position: absolute; top: 50%; left: 0.75rem; z-index: 1; width: 1rem; height: 1rem; transform: translateY(-50%); color: #94a3b8; pointer-events: none; }
 }
 
 @media (min-width: 768px) {
@@ -498,28 +524,6 @@
   }
 }
 
-.app-search-input {
-  display: block;
-  width: 100%;
-  height: 40px;
-  border: 1px solid #cbd5e1;
-  border-radius: 3px;
-  background-color: #fff;
-  padding: 0 0.75rem 0 2.25rem;
-  color: #0f172a;
-  font-size: var(--text-sm);
-  line-height: inherit;
-  outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.app-search-input::placeholder { color: #94a3b8; }
-.app-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent); }
-.app-search-input--clearable { padding-right: 2.5rem; }
-.app-search-input--error,
-.app-search-input--error:focus { border-color: #ef4444; box-shadow: 0 0 0 2px rgb(239 68 68 / 15%); }
-.app-search-icon { position: absolute; top: 50%; left: 0.75rem; z-index: 1; width: 1rem; height: 1rem; transform: translateY(-50%); color: #94a3b8; pointer-events: none; }
-
 @media screen and (max-width: 767px) {
   :root {
     --page-gutter: 1rem;
@@ -596,9 +600,11 @@
   white-space: normal;
 }
 
-.app-page h1 { font-size: 18px; line-height: 1.35; }
-.app-page h2, .app-page h3 { font-size: 16px; line-height: 1.4; }
-table:not(.print-table) thead th { font-size: 13px; font-weight: 600; }
+@layer base {
+  .app-page h1 { font-size: 1.25rem; line-height: 1.35; }
+  .app-page h2, .app-page h3 { font-size: 1rem; line-height: 1.4; }
+  table:not(.print-table) thead th { font-size: 13px; font-weight: 600; }
+}
 
 @media screen and (max-width: 767px) {
   .app-page h1 { font-size: 18px; }

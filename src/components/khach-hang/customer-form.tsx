@@ -171,7 +171,7 @@ export function CustomerForm({
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="mx-auto w-full min-w-0 space-y-4 md:space-y-6">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="mx-auto w-full max-w-5xl min-w-0 space-y-4 md:space-y-6">
       <section className="rounded-xl border border-slate-200 bg-white">
         {mode === "edit" && (
           <div className="border-b border-slate-200 px-4 py-4">
@@ -303,7 +303,7 @@ export function CustomerForm({
             <select
               id="nhom_khach_hang_id"
               {...form.register("nhom_khach_hang_id")}
-              className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+              className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="">Không thuộc nhóm (dùng giá mặc định)</option>
               {groups.filter((group) => group.trang_thai || group.id === customer?.nhom_khach_hang_id).map((group) => (
@@ -393,7 +393,7 @@ export function CustomerForm({
                   }
                 );
               }}
-              className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary/30"
+              className="flex h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="true">Đang hoạt động</option>
               <option value="false">Ngừng hoạt động</option>

@@ -81,7 +81,7 @@ export function NhanVienManager({ danhSach: initialDanhSach, currentUserId }: Pr
   const hasHistory = (nv: NhanVienRecord | null) => (nv?.don_hang_count ?? 0) > 0 || (nv?.phieu_thu_count ?? 0) > 0;
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-4 md:space-y-6">
       <div className="app-list-actions">
         <Button onClick={openThem} className="shrink-0 gap-2"><Plus className="h-4 w-4" />Thêm nhân viên</Button>
       </div>
@@ -104,7 +104,7 @@ export function NhanVienManager({ danhSach: initialDanhSach, currentUserId }: Pr
                 </div>
               </div>
             </div>
-            {!isMe && <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-100 pt-2.5 md:gap-1 md:border-t-0 md:pt-0"><Button variant="ghost" size="icon" title={nv.trang_thai === "active" ? "Vô hiệu hóa tài khoản" : "Kích hoạt lại tài khoản"} onClick={() => handleToggleTrangThai(nv)} disabled={isPending}>{nv.trang_thai === "active" ? <XCircle className="h-4 w-4 text-amber-500" /> : <CheckCircle className="h-4 w-4 text-emerald-600" />}</Button><Button variant="ghost" size="icon" title="Đổi mật khẩu" onClick={() => openDoiMatKhau(nv)} disabled={isPending}><KeyRound className="h-4 w-4 text-blue-600" /></Button><Button variant="ghost" size="icon" title="Sửa thông tin & vai trò" onClick={() => openSua(nv)} disabled={isPending}><Pencil className="h-4 w-4 text-slate-500" /></Button><Button variant="ghost" size="icon" title={recordHasHistory ? "Vô hiệu hóa tài khoản (đã có giao dịch)" : "Xóa vĩnh viễn"} onClick={() => { setXoaTarget(nv); setFormError(""); }} disabled={isPending}><Trash2 className="h-4 w-4 text-red-500" /></Button></div>}
+            {!isMe && <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-100 pt-2.5 md:gap-1.5 md:border-t-0 md:pt-0"><Button variant="ghost" size="icon" title={nv.trang_thai === "active" ? "Vô hiệu hóa tài khoản" : "Kích hoạt lại tài khoản"} onClick={() => handleToggleTrangThai(nv)} disabled={isPending}>{nv.trang_thai === "active" ? <XCircle className="h-4 w-4 text-amber-500" /> : <CheckCircle className="h-4 w-4 text-emerald-600" />}</Button><Button variant="ghost" size="icon" title="Đổi mật khẩu" onClick={() => openDoiMatKhau(nv)} disabled={isPending}><KeyRound className="h-4 w-4 text-blue-600" /></Button><Button variant="ghost" size="icon" title="Sửa thông tin & vai trò" onClick={() => openSua(nv)} disabled={isPending}><Pencil className="h-4 w-4 text-slate-500" /></Button><Button variant="ghost" size="icon" title={recordHasHistory ? "Vô hiệu hóa tài khoản (đã có giao dịch)" : "Xóa vĩnh viễn"} onClick={() => { setXoaTarget(nv); setFormError(""); }} disabled={isPending}><Trash2 className="h-4 w-4 text-red-500" /></Button></div>}
           </div>;
         })}</div>}
       </div>
@@ -114,7 +114,7 @@ export function NhanVienManager({ danhSach: initialDanhSach, currentUserId }: Pr
         <div className="space-y-1.5"><Label htmlFor="nv-email">Email (không bắt buộc)</Label><Input id="nv-email" type="email" placeholder="nhanvien@example.com" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} autoComplete="off" /></div>
         <div className="space-y-1.5"><Label htmlFor="nv-hoten">Họ và tên</Label><Input id="nv-hoten" placeholder="Nguyễn Văn A" value={formHoTen} onChange={(e) => setFormHoTen(e.target.value)} required /></div>
         <div className="space-y-1.5"><Label htmlFor="nv-matkhau">Mật khẩu (ít nhất 6 ký tự)</Label><Input id="nv-matkhau" type="password" placeholder="••••••" value={formMatKhau} onChange={(e) => setFormMatKhau(e.target.value)} required minLength={6} autoComplete="new-password" /></div>
-        <div className="space-y-1.5"><Label htmlFor="nv-vaitro">Vai trò</Label><select id="nv-vaitro" value={formVaiTro} onChange={(e) => setFormVaiTro(e.target.value as "owner" | "staff")} className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"><option value="staff">Nhân viên (Chỉ tạo đơn & thu tiền, ẩn giá vốn)</option><option value="owner">Quản trị viên (Toàn quyền hệ thống)</option></select></div>
+        <div className="space-y-1.5"><Label htmlFor="nv-vaitro">Vai trò</Label><select id="nv-vaitro" value={formVaiTro} onChange={(e) => setFormVaiTro(e.target.value as "owner" | "staff")} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"><option value="staff">Nhân viên (Chỉ tạo đơn & thu tiền, ẩn giá vốn)</option><option value="owner">Quản trị viên (Toàn quyền hệ thống)</option></select></div>
         {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}<DialogFooter className="gap-2 pt-2"><Button type="button" variant="outline" onClick={() => setDialogMode(null)} disabled={isPending}>Hủy</Button><Button type="submit" disabled={isPending}>{isPending ? "Đang tạo..." : "Tạo tài khoản"}</Button></DialogFooter>
       </form></DialogContent></Dialog>
 
@@ -122,7 +122,7 @@ export function NhanVienManager({ danhSach: initialDanhSach, currentUserId }: Pr
         <div className="space-y-1.5"><Label htmlFor="sua-username">Tên đăng nhập</Label><Input id="sua-username" value={formUsername} onChange={(e) => setFormUsername(e.target.value)} required autoComplete="off" /></div>
         <div className="space-y-1.5"><Label htmlFor="sua-email">Email (không bắt buộc; email đã có không thể xóa)</Label><Input id="sua-email" type="email" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} /></div>
         <div className="space-y-1.5"><Label htmlFor="sua-hoten">Họ và tên</Label><Input id="sua-hoten" value={formHoTen} onChange={(e) => setFormHoTen(e.target.value)} required /></div>
-        <div className="space-y-1.5"><Label htmlFor="sua-vaitro">Vai trò</Label><select id="sua-vaitro" value={formVaiTro} onChange={(e) => setFormVaiTro(e.target.value as "owner" | "staff")} className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"><option value="staff">Nhân viên (Chỉ tạo đơn & thu tiền, ẩn giá vốn)</option><option value="owner">Quản trị viên (Toàn quyền hệ thống)</option></select></div>
+        <div className="space-y-1.5"><Label htmlFor="sua-vaitro">Vai trò</Label><select id="sua-vaitro" value={formVaiTro} onChange={(e) => setFormVaiTro(e.target.value as "owner" | "staff")} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"><option value="staff">Nhân viên (Chỉ tạo đơn & thu tiền, ẩn giá vốn)</option><option value="owner">Quản trị viên (Toàn quyền hệ thống)</option></select></div>
         {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}<DialogFooter className="gap-2 pt-2"><Button type="button" variant="outline" onClick={() => setDialogMode(null)} disabled={isPending}>Hủy</Button><Button type="submit" disabled={isPending}>{isPending ? "Đang lưu..." : "Lưu thay đổi"}</Button></DialogFooter>
       </form></DialogContent></Dialog>
 

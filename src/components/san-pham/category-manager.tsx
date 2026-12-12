@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, LoaderCircle, Pencil, Plus, Search, Trash2, X, XCircle } from "lucide-react";
+import { CheckCircle2, LoaderCircle, Pencil, Plus, Trash2, X, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ListPagination } from "@/components/ui/list-pagination";
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchInput } from "@/components/ui/search-input";
 import {
   capNhatLoaiSanPham,
   taoLoaiSanPham,
@@ -173,7 +174,8 @@ export function CategoryManager({
   };
 
   return (
-    <div className="min-w-0 space-y-4 app-page">
+    <div className="min-w-0 app-page">
+      <div className="mx-auto w-full max-w-6xl min-w-0 space-y-4">
       {notification && (
         <div
           role={notification.type === "success" ? "status" : "alert"}
@@ -189,10 +191,9 @@ export function CategoryManager({
       )}
 
       <div className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-        <label className="relative block min-w-0">
+        <label className="block min-w-0">
           <span className="sr-only">Tìm theo mã hoặc tên danh mục</span>
-          <Search aria-hidden="true" className="app-search-icon" />
-          <Input
+          <SearchInput
             type="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
@@ -203,7 +204,6 @@ export function CategoryManager({
             }}
             placeholder="Tìm theo mã hoặc tên danh mục"
             aria-label="Tìm theo mã hoặc tên danh mục"
-            className="app-search-input"
           />
         </label>
         <Button type="button" onClick={openCreateDialog} className="w-full md:w-auto">
@@ -348,6 +348,7 @@ export function CategoryManager({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }

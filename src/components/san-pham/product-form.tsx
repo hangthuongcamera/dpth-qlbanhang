@@ -238,7 +238,7 @@ export function ProductForm({ categories, product, initialProductCode }: Product
           <div className="space-y-2"><Label htmlFor="ten_san_pham">Tên sản phẩm *</Label><Input id="ten_san_pham" value={values.ten_san_pham} onChange={(e) => updateProduct("ten_san_pham", e.target.value)} required maxLength={255} /></div>
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2"><Label htmlFor="loai_san_pham_id">Loại sản phẩm *</Label><button type="button" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/80" onClick={() => { setShowQuickCategory((show) => !show); setCategoryError(""); }}><Plus className="h-3.5 w-3.5" />Tạo loại mới</button></div>
-            <select id="loai_san_pham_id" value={values.loai_san_pham_id} onChange={(e) => updateProduct("loai_san_pham_id", e.target.value)} required className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"><option value="">Chọn loại sản phẩm</option>{categoryOptions.map((category) => <option key={category.id} value={category.id}>{category.ten_loai}</option>)}</select>
+            <select id="loai_san_pham_id" value={values.loai_san_pham_id} onChange={(e) => updateProduct("loai_san_pham_id", e.target.value)} required className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"><option value="">Chọn loại sản phẩm</option>{categoryOptions.map((category) => <option key={category.id} value={category.id}>{category.ten_loai}</option>)}</select>
             {categoryOptions.length === 0 && <p className="text-xs text-amber-700">Chưa có loại sản phẩm. Tạo loại mới ngay tại đây để tiếp tục.</p>}
             {showQuickCategory && <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
               <div className="mb-3 flex items-center justify-between"><p className="text-sm font-medium text-slate-800">Tạo loại sản phẩm nhanh</p><button type="button" aria-label="Đóng" onClick={() => setShowQuickCategory(false)} className="rounded p-1 text-slate-500 hover:bg-white"><X className="h-4 w-4" /></button></div>
@@ -313,7 +313,7 @@ export function ProductForm({ categories, product, initialProductCode }: Product
             ))}
           </div>}
           {values.bien_the.length > 0 && <div className="hidden overflow-x-auto rounded-lg border border-slate-200 md:block">
-            <table className="app-data-table w-full min-w-[900px] text-left text-sm">
+            <table className="app-data-table w-full min-w-[680px] lg:min-w-0 text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-3">Thuộc tính</th><th className="px-3 py-3">Mã SKU</th><th className="px-3 py-3">Giá nhập</th><th className="px-3 py-3">Giá bán</th><th className="px-3 py-3">Trạng thái</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {values.bien_the.map((variant, index) => <tr id={variant.id ? `bien-the-${variant.id}` : undefined} key={variant.id ?? `new-${index}`}>

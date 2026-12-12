@@ -61,7 +61,8 @@ export function NhomKhachHangManager({ groups }: { groups: NhomKhachHang[] }) {
   }
 
   return (
-    <div className="min-w-0 space-y-4 app-page">
+    <div className="min-w-0 app-page">
+      <div className="mx-auto w-full max-w-5xl min-w-0 space-y-4">
       {notice && (
         <div
           role={notice.type === "success" ? "status" : "alert"}
@@ -123,6 +124,7 @@ export function NhomKhachHangManager({ groups }: { groups: NhomKhachHang[] }) {
         </table>
       </div>
       <p className="text-xs text-slate-500">Tắt nhóm sẽ ngăn gán khách hàng mới; khách đã thuộc nhóm vẫn tiếp tục dùng giá nhóm nếu bảng giá được bật.</p>
+      </div>
     </div>
   );
 }

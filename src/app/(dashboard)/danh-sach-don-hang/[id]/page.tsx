@@ -83,12 +83,13 @@ export default async function DonHangChiTietPage({ params }: Props) {
     };
   });
 
-  return <div className="space-y-4 app-page">
+  return <div className="app-page">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
     <OrderNotificationToast />
     <div className="app-detail-header">
       <div>
         <div className="flex items-center gap-2.5">
-          <h2 className="text-xl font-semibold">Đơn hàng {order.ma_don_hang}</h2>
+          <h1 className="text-xl font-semibold text-slate-900">Đơn hàng {order.ma_don_hang}</h1>
           <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge.badgeClass}`}>
             {statusBadge.label}
           </span>
@@ -271,6 +272,7 @@ export default async function DonHangChiTietPage({ params }: Props) {
 
     {remainingAmount > 0 && order.trang_thai !== "da_huy" && <OrderPaymentPanel key={`${id}-${remainingAmount}`} orderId={id} orderCode={order.ma_don_hang} customerName={customer?.ten_khach_hang ?? "Khách hàng"} remaining={remainingAmount} orderType={order.loai_don_hang} />}
     {order.ghi_chu && <section className="rounded-xl border bg-white p-4"><h3 className="text-sm font-semibold">Ghi chú</h3><p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{order.ghi_chu}</p></section>}
+    </div>
   </div>;
 }
 

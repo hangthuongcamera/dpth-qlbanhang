@@ -3,10 +3,11 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, ChevronDown, ChevronUp, CheckCircle2, Search, X, XCircle } from "lucide-react";
+import { Plus, ChevronDown, ChevronUp, CheckCircle2, X, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ListPagination } from "@/components/ui/list-pagination";
+import { SearchInput } from "@/components/ui/search-input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { LoaiSanPham, SanPham } from "@/types/san-pham";
 import { formatCurrency } from "@/types/don-hang";
@@ -121,13 +122,11 @@ const activeCount = products.filter((product) => product.trang_thai).length;
           </button>
         </div>
       )}
-    <div className="min-w-0 space-y-4">
-      <div className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[minmax(0,1fr)_200px_190px_auto] md:items-end">
-        <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
+    <div className="mx-auto w-full max-w-7xl min-w-0 space-y-4">
+      <div className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_180px_180px_auto] md:items-end">
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 md:col-span-2 lg:col-span-1">
           Tìm sản phẩm
-          <span className="relative block">
-            <Search aria-hidden="true" className="app-search-icon" />
-          <input
+          <SearchInput
             type="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
@@ -137,28 +136,27 @@ const activeCount = products.filter((product) => product.trang_thai).length;
               setIsComposing(false);
             }}
             placeholder="Mã hoặc tên sản phẩm"
-            className="app-search-input font-normal"
+            className="font-normal"
           />
-          </span>
         </label>
-        <div className="grid grid-cols-2 gap-2 md:contents">
+        <div className="grid grid-cols-2 gap-2 md:col-span-2 lg:contents">
           <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
             Loại sản phẩm
-            <select value={categoryId} onChange={(event) => router.push(getHref({ page: 1, category: event.target.value, search: searchInput.trim() }))} className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 font-normal">
+            <select value={categoryId} onChange={(event) => router.push(getHref({ page: 1, category: event.target.value, search: searchInput.trim() }))} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="">Tất cả loại</option>
               {categories.map((category) => <option key={category.id} value={category.id}>{category.ten_loai}</option>)}
             </select>
           </label>
           <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
             Trạng thái
-            <select value={status} onChange={(event) => router.push(getHref({ page: 1, status: event.target.value, search: searchInput.trim() }))} className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 font-normal">
+            <select value={status} onChange={(event) => router.push(getHref({ page: 1, status: event.target.value, search: searchInput.trim() }))} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="all">Tất cả trạng thái</option>
               <option value="active">Đang kinh doanh</option>
               <option value="inactive">Ngừng kinh doanh</option>
             </select>
           </label>
         </div>
-        <Button onClick={() => router.push("/danh-sach-san-pham/them")} className="h-10 shrink-0">
+        <Button onClick={() => router.push("/danh-sach-san-pham/them")} className="h-10 shrink-0 md:col-span-2 md:justify-self-end lg:col-span-1">
           <Plus className="mr-2 h-4 w-4" /> Thêm sản phẩm
         </Button>
       </div>

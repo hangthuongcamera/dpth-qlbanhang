@@ -2,11 +2,12 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ListPagination } from "@/components/ui/list-pagination";
+import { SearchInput } from "@/components/ui/search-input";
 import { capNhatGiaBanMacDinh } from "@/lib/supabase/san-pham-actions";
 import { luuGiaNhomKhachHang, type NhomKhachHang } from "@/lib/supabase/nhom-khach-hang-actions";
 import { normalizeVietnameseSearch } from "@/lib/search/normalize-vietnamese";
@@ -55,7 +56,7 @@ function PriceEditor({
   const statusId = `gia-nhom-status-${row.key}`;
   return (
     <div className="min-w-0">
-      <input
+      <Input
         type="text"
         inputMode="numeric"
         value={value}
@@ -63,7 +64,7 @@ function PriceEditor({
         onChange={(event) => onChange(event.target.value === "" ? "" : formatNumber(parseCurrencyInput(event.target.value)))}
         onBlur={onBlur}
         placeholder={isDefaultMode ? "Nhập giá mặc định" : "Dùng giá mặc định"}
-        className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 disabled:bg-slate-100 md:max-w-40"
+        className="bg-white md:max-w-40"
         aria-label={`${isDefaultMode ? "Giá mặc định" : "Giá nhóm"} cho ${targetName}`}
         aria-describedby={status ? statusId : undefined}
       />
@@ -206,27 +207,25 @@ export function BangGiaNhomManager({ products, groups, selectedGroupId }: { prod
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
   const visibleProducts = filteredProducts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  return <div className="min-w-0 space-y-4 app-page">
+  return <div className="min-w-0 app-page">
+    <div className="mx-auto w-full max-w-6xl min-w-0 space-y-4">
     <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] md:items-end">
       <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
         Tìm sản phẩm
-        <span className="relative block">
-          <Search aria-hidden="true" className="app-search-icon" />
-          <Input
-            type="search"
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            onCompositionStart={() => setIsComposing(true)}
-            onCompositionEnd={(event) => { setSearchInput(event.currentTarget.value); setIsComposing(false); }}
-            placeholder="Tìm mã, SKU, tên hoặc thuộc tính"
-            aria-label="Tìm sản phẩm theo mã, SKU, tên hoặc thuộc tính"
-            className="app-search-input font-normal"
-          />
-        </span>
+        <SearchInput
+          type="search"
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+          onCompositionStart={() => setIsComposing(true)}
+          onCompositionEnd={(event) => { setSearchInput(event.currentTarget.value); setIsComposing(false); }}
+          placeholder="Tìm mã, SKU, tên hoặc thuộc tính"
+          aria-label="Tìm sản phẩm theo mã, SKU, tên hoặc thuộc tính"
+          className="font-normal"
+        />
       </label>
       <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
         Nhóm khách hàng
-        <select value={selectedGroupId} onChange={(event) => router.push(event.target.value ? `/bang-gia-nhom?nhom=${event.target.value}` : "/bang-gia-nhom")} className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 font-normal">
+        <select value={selectedGroupId} onChange={(event) => router.push(event.target.value ? `/bang-gia-nhom?nhom=${event.target.value}` : "/bang-gia-nhom")} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
           <option value="">Giá mặc định</option>
           {groups.map((item) => <option key={item.id} value={item.id}>{item.ten_nhom}{item.trang_thai ? "" : " (ngừng hoạt động)"}</option>)}
         </select>
@@ -269,7 +268,7 @@ export function BangGiaNhomManager({ products, groups, selectedGroupId }: { prod
     </div>
 
     <div className="app-data-table-shell hidden overflow-x-auto rounded-xl border border-slate-200 bg-white md:block">
-      <table className="app-data-table w-full min-w-[760px] text-left text-sm">
+      <table className="app-data-table w-full min-w-[640px] lg:min-w-0 text-left text-sm">
         <thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Sản phẩm / biến thể</th><th className="px-4 py-3">Mã / SKU</th><th className="px-4 py-3">Giá mặc định</th>{!isDefaultMode && <th className="px-4 py-3">Giá nhóm</th>}</tr></thead>
         <tbody className="divide-y divide-slate-100">
           {visibleProducts.length === 0 ? <tr><td colSpan={isDefaultMode ? 3 : 4} className="px-4 py-10 text-center text-slate-500">{products.length === 0 ? "Chưa có sản phẩm đang kinh doanh." : "Không tìm thấy sản phẩm phù hợp."}</td></tr> : visibleProducts.map((product) => {
@@ -310,5 +309,6 @@ export function BangGiaNhomManager({ products, groups, selectedGroupId }: { prod
         onPageSizeChange={(size) => void changePageSize(size)}
       />
     )}
+    </div>
   </div>;
 }

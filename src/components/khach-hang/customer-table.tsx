@@ -4,7 +4,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Search,
   Plus,
   Pencil,
   UserRound,
@@ -17,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/ui/search-input";
 import {
   Dialog,
   DialogContent,
@@ -289,7 +289,7 @@ const getInitial = (name: string) => {
   );
 
   return (
-    <div className="min-w-0 space-y-4">
+    <div className="mx-auto w-full max-w-[1400px] min-w-0 space-y-4">
       {/* Thông báo */}
       {notification && (
         <div
@@ -330,12 +330,11 @@ const getInitial = (name: string) => {
 
       <div
         key={`customer-search-${search}`}
-        className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[minmax(0,1fr)_220px_auto] md:items-end"
+        className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[minmax(0,1fr)_180px_auto] lg:grid-cols-[minmax(0,1fr)_220px_auto] md:items-end"
       >
         <label className="relative block">
           <span className="sr-only">Tìm khách hàng</span>
-          <Search aria-hidden="true" className="app-search-icon" />
-          <input
+          <SearchInput
             type="search"
             value={searchInput}
             onFocus={() => setSearchOpen(true)}
@@ -347,7 +346,7 @@ const getInitial = (name: string) => {
               setSearchInput(event.currentTarget.value);
             }}
             placeholder="Mã, tên hoặc số điện thoại"
-            className="app-search-input font-normal"
+            className="font-normal"
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={searchOpen}
@@ -381,7 +380,7 @@ const getInitial = (name: string) => {
             onChange={(event) =>
               handleStatusChange(event.target.value as "all" | "active" | "inactive")
             }
-            className="h-10 rounded-md border border-slate-200 bg-white px-3 font-normal outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="active">Đang hoạt động</option>
@@ -482,40 +481,40 @@ const getInitial = (name: string) => {
             ) : (
               customers.map((customer) => (
                 <TableRow key={customer.id}>
-                  <TableCell className="py-1 font-medium">
+                  <TableCell className="whitespace-nowrap py-1 font-medium">
                     {customer.ma_khach_hang}
                   </TableCell>
 
-                  <TableCell className="py-1">
+                  <TableCell className="min-w-[160px] py-1">
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-slate-900">
+                      <p className="font-medium text-slate-900">
                         {customer.ten_khach_hang}
                       </p>
                       {customer.email && (
-                        <p className="truncate text-xs text-slate-500">
+                        <p className="break-all text-xs text-slate-500">
                           {customer.email}
                         </p>
                       )}
                     </div>
                   </TableCell>
 
-                  <TableCell className="py-1">
+                  <TableCell className="whitespace-nowrap py-1">
                     {customer.so_dien_thoai || "-"}
                   </TableCell>
 
-                  <TableCell className="py-1">
+                  <TableCell className="min-w-[120px] py-1">
                     {customer.nguoi_lien_he || "-"}
                   </TableCell>
 
-                  <TableCell className="py-1">
+                  <TableCell className="whitespace-nowrap py-1">
                     {renderDebt(customer.cong_no_hien_tai)}
                   </TableCell>
 
-                  <TableCell className="py-1">
+                  <TableCell className="whitespace-nowrap py-1">
                     {formatCurrency(customer.han_muc_cong_no)}
                   </TableCell>
 
-                  <TableCell className="py-1 text-right">
+                  <TableCell className="whitespace-nowrap py-1 text-right">
                     <div className="flex items-center justify-end gap-1">
                       <Button
                         type="button"

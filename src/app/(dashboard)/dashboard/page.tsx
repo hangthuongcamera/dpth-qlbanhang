@@ -105,7 +105,7 @@ export default async function DashboardPage() {
   const width = 700, height = 220, bar = 48, gap = (width - days.length * bar) / (days.length + 1);
 
   return (
-    <main className="space-y-4 md:space-y-6 app-page">
+    <main className="mx-auto w-full max-w-7xl space-y-4 md:space-y-6 app-page">
       <LoginSuccessToast />
       <section aria-label="Chỉ số kinh doanh" className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {cards.map(({ label, value, Icon, style }) => <article key={label} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div className="flex justify-between gap-3"><div className="text-sm font-medium text-slate-500">{label}</div><span className={"rounded-lg p-2 " + style}><Icon aria-hidden="true" className="h-5 w-5" /></span></div><div className="mt-4 text-2xl font-semibold text-slate-900">{value}</div></article>)}
@@ -140,7 +140,8 @@ export default async function DashboardPage() {
             </div>
             <div className="mt-5 hidden overflow-hidden md:block"><svg role="img" aria-label="Biểu đồ doanh số 7 ngày" viewBox={"0 0 " + width + " " + height} className="dashboard-sales-chart h-56 w-full">
               <line x1="0" y1={height - 28} x2={width} y2={height - 28} stroke="#e2e8f0" />
-              {days.map((day, index) => { const value = byDay.get(day) ?? 0; const barHeight = value ? Math.max(8, (height - 62) * value / max) : 3; const x = gap + index * (bar + gap); const y = height - 29 - barHeight; return <g key={day}><title>{shortDate(day) + ": " + formatCurrency(value)}</title><rect x={x} y={y} width={bar} height={barHeight} rx="6" fill={day === today ? "var(--brand-orange)" : "#e2e8f0"} /><text x={x + bar / 2} y={height - 8} textAnchor="middle" fill="#64748b" fontSize="12">{shortDate(day)}</text></g>; })}
+              <line x1="0" y1={(height - 28) / 2} x2={width} y2={(height - 28) / 2} stroke="#f1f5f9" strokeDasharray="4 4" />
+              {days.map((day, index) => { const value = byDay.get(day) ?? 0; const barHeight = value ? Math.max(8, (height - 76) * value / max) : 3; const x = gap + index * (bar + gap); const y = height - 29 - barHeight; const compactLabel = value >= 1_000_000 ? `${(value / 1_000_000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}tr` : value >= 1_000 ? `${Math.round(value / 1_000)}k` : value > 0 ? String(value) : ""; return <g key={day}><title>{shortDate(day) + ": " + formatCurrency(value)}</title><rect x={x} y={y} width={bar} height={barHeight} rx="6" fill={day === today ? "var(--brand-orange)" : "#e2e8f0"} />{compactLabel && <text x={x + bar / 2} y={y - 6} textAnchor="middle" fill={day === today ? "#0f172a" : "#64748b"} fontSize="11" fontWeight={day === today ? "600" : "500"}>{compactLabel}</text>}<text x={x + bar / 2} y={height - 8} textAnchor="middle" fill="#64748b" fontSize="12">{shortDate(day)}</text></g>; })}
             </svg></div>
           </article>
         )}
@@ -149,11 +150,11 @@ export default async function DashboardPage() {
           {recentOrders.length === 0 ? <p className="py-10 text-center text-sm text-slate-500">Chưa có đơn hàng.</p> : <ul className="mt-4 divide-y divide-slate-100">{recentOrders.map((order) => <li key={order.id} className="flex min-w-0 flex-col gap-1 py-3 md:flex-row md:items-center md:gap-2 md:text-xs">
             <div className="flex min-w-0 items-center justify-between gap-2 md:contents">
               <Link title={order.ma_don_hang} href={"/danh-sach-don-hang/" + order.id} className="truncate text-sm font-medium text-primary hover:underline md:w-[8.5rem] md:shrink-0 md:text-xs">{order.ma_don_hang}</Link>
-              <span className="shrink-0 text-right text-sm font-semibold text-slate-900 md:order-4 md:w-[5.5rem] md:text-xs">{formatCurrency(Number(order.tong_tien))}</span>
+              <span className="shrink-0 whitespace-nowrap text-right text-sm font-semibold text-slate-900 md:order-4 md:w-28 md:text-xs">{formatCurrency(Number(order.tong_tien))}</span>
             </div>
             <div className="flex min-w-0 items-center justify-between gap-2 text-xs md:contents">
               <span title={customers.get(order.khach_hang_id ?? "") ?? "Khách lẻ"} className="min-w-0 flex-1 truncate text-slate-600 md:order-2 md:text-slate-700">{customers.get(order.khach_hang_id ?? "") ?? "Khách lẻ"}</span>
-              <span className="shrink-0 text-slate-400 md:order-3 md:w-11 md:text-slate-500">{shortDate(order.ngay_dat)}</span>
+              <span className="shrink-0 text-slate-400 md:order-3 md:w-12 md:text-slate-500">{shortDate(order.ngay_dat)}</span>
             </div>
           </li>)}</ul>}
         </article>

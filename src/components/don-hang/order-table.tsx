@@ -11,9 +11,7 @@ import {
   Filter,
   LoaderCircle,
   RotateCcw,
-  Search,
   Trash2,
-  X,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -25,6 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { ListPagination } from "@/components/ui/list-pagination";
 import {
   Table,
@@ -235,7 +234,7 @@ export function OrderTable({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-[1400px] space-y-4">
       <OrderNotificationToast />
 
       {/* Top Header & Actions */}
@@ -250,32 +249,22 @@ export function OrderTable({
 
       {/* Filters Card */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="relative grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_180px_190px_auto] md:items-center md:gap-3">
-          <div className="relative col-span-2 min-w-0 md:col-span-1">
-            <Search className="app-search-icon" />
-            <Input
+        <div className="relative grid grid-cols-2 gap-2 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_160px_175px_auto] md:items-center md:gap-3">
+          <div className="relative col-span-2 min-w-0 lg:col-span-1">
+            <SearchInput
               type="text"
               placeholder="Tìm theo mã đơn, tên khách, số điện thoại..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               onCompositionStart={() => setIsComposing(true)}
               onCompositionEnd={() => setIsComposing(false)}
-              className="app-search-input app-search-input--clearable"
+              clearLabel="Xóa tìm kiếm đơn hàng"
+              onClear={() => {
+                setSearchInput("");
+                const params = buildParams({ page: 1, search: "" });
+                navigateWithParams(params);
+              }}
             />
-            {searchInput && (
-              <button
-                type="button"
-                aria-label="Xóa tìm kiếm đơn hàng"
-                onClick={() => {
-                  setSearchInput("");
-                  const params = buildParams({ page: 1, search: "" });
-                  navigateWithParams(params);
-                }}
-                className="absolute right-0.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded text-slate-400 hover:text-slate-600"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
           </div>
 
           <div className="static min-w-0 md:relative">
@@ -326,7 +315,7 @@ export function OrderTable({
                 navigateWithParams(params);
               }}
               aria-label="Lọc theo trạng thái đơn hàng"
-              className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+              className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="all">Tất cả trạng thái</option>
               <option value="xac_nhan">Đã xác nhận</option>
@@ -336,7 +325,7 @@ export function OrderTable({
             </select>
           </div>
 
-          <div className="static col-span-2 min-w-0 md:relative md:col-span-1">
+          <div className="static col-span-2 min-w-0 md:relative lg:col-span-1">
             <Button
               type="button"
               variant="outline"
@@ -355,7 +344,7 @@ export function OrderTable({
               <div id="order-more-filters" className="absolute inset-x-0 top-full z-40 mt-1 grid gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-lg md:inset-x-auto md:right-0 md:w-84">
                 <label className="grid gap-1.5 text-sm font-medium text-slate-700">
                   Loại đơn
-                  <select value={orderType} onChange={(e) => navigateWithParams(buildParams({ page: 1, orderType: e.target.value }))} className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+                  <select value={orderType} onChange={(e) => navigateWithParams(buildParams({ page: 1, orderType: e.target.value }))} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
                     <option value="all">Tất cả loại đơn</option>
                     <option value="dat_hang">Đơn đặt hàng</option>
                     <option value="ban_nhanh">Bán nhanh</option>
@@ -363,7 +352,7 @@ export function OrderTable({
                 </label>
                 <label className="grid gap-1.5 text-sm font-medium text-slate-700">
                   Trạng thái thanh toán
-                  <select value={paymentStatus} onChange={(e) => navigateWithParams(buildParams({ page: 1, paymentStatus: e.target.value }))} className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+                  <select value={paymentStatus} onChange={(e) => navigateWithParams(buildParams({ page: 1, paymentStatus: e.target.value }))} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
                     <option value="all">Tất cả thanh toán</option>
                     <option value="con_no">Còn nợ / Chưa thanh toán</option>
                     <option value="da_thanh_toan">Đã thanh toán đủ</option>
@@ -387,16 +376,16 @@ export function OrderTable({
           <Table>
             <TableHeader className="bg-slate-50">
               <TableRow>
-                <TableHead className="w-36 font-semibold text-slate-700">Mã đơn hàng</TableHead>
-                <TableHead className="w-28 font-semibold text-slate-700">Loại đơn</TableHead>
-                <TableHead className="font-semibold text-slate-700">Khách hàng</TableHead>
-                <TableHead className="w-28 font-semibold text-slate-700">Ngày đặt</TableHead>
-                <TableHead className="w-28 font-semibold text-slate-700">Hạn giao</TableHead>
-                <TableHead className="w-36 font-semibold text-slate-700">Trạng thái</TableHead>
-                <TableHead className="w-32 text-right font-semibold text-slate-700">Tổng tiền</TableHead>
-                <TableHead className="w-32 text-right font-semibold text-slate-700">Đã thu</TableHead>
-                <TableHead className="w-32 text-right font-semibold text-slate-700">Còn nợ</TableHead>
-                <TableHead className="w-28 text-center font-semibold text-slate-700">Thao tác</TableHead>
+                <TableHead className="w-28 font-semibold text-slate-700">Mã đơn hàng</TableHead>
+                <TableHead className="w-24 font-semibold text-slate-700">Loại đơn</TableHead>
+                <TableHead className="min-w-[150px] font-semibold text-slate-700">Khách hàng</TableHead>
+                <TableHead className="w-24 font-semibold text-slate-700">Ngày đặt</TableHead>
+                <TableHead className="w-24 font-semibold text-slate-700">Hạn giao</TableHead>
+                <TableHead className="w-28 font-semibold text-slate-700">Trạng thái</TableHead>
+                <TableHead className="w-28 text-right font-semibold text-slate-700">Tổng tiền</TableHead>
+                <TableHead className="w-28 text-right font-semibold text-slate-700">Đã thu</TableHead>
+                <TableHead className="w-28 text-right font-semibold text-slate-700">Còn nợ</TableHead>
+                <TableHead className="w-20 text-center font-semibold text-slate-700">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -408,7 +397,7 @@ export function OrderTable({
                 return (
                   <TableRow key={order.id} className="hover:bg-slate-50/70 transition-colors">
                     {/* Mã đơn */}
-                    <TableCell className="font-medium">
+                    <TableCell className="whitespace-nowrap font-medium">
                       <Link
                         href={`/danh-sach-don-hang/${order.id}`}
                         className="text-primary hover:underline"
@@ -418,7 +407,7 @@ export function OrderTable({
                     </TableCell>
 
                     {/* Loại đơn */}
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       <span
                         className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${typeBadge.badgeClass}`}
                       >
@@ -427,7 +416,7 @@ export function OrderTable({
                     </TableCell>
 
                     {/* Khách hàng */}
-                    <TableCell>
+                    <TableCell className="min-w-0">
                       <div className="font-medium text-slate-900">
                         {order.khach_hang?.ten_khach_hang ?? "—"}
                       </div>
@@ -438,13 +427,13 @@ export function OrderTable({
                     </TableCell>
 
                     {/* Ngày đặt */}
-                    <TableCell className="text-slate-600">{order.ngay_dat}</TableCell>
+                    <TableCell className="whitespace-nowrap text-slate-600">{order.ngay_dat}</TableCell>
 
                     {/* Hạn giao */}
-                    <TableCell className="text-slate-600">{order.han_giao ?? "—"}</TableCell>
+                    <TableCell className="whitespace-nowrap text-slate-600">{order.han_giao ?? "—"}</TableCell>
 
                     {/* Trạng thái */}
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       <span
                         className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge.badgeClass}`}
                       >
@@ -453,17 +442,17 @@ export function OrderTable({
                     </TableCell>
 
                     {/* Tổng tiền */}
-                    <TableCell className="text-right font-semibold text-slate-900">
+                    <TableCell className="whitespace-nowrap text-right font-semibold text-slate-900">
                       {formatCurrency(order.tong_tien)}
                     </TableCell>
 
                     {/* Đã thu */}
-                    <TableCell className="text-right text-emerald-600">
+                    <TableCell className="whitespace-nowrap text-right text-emerald-600">
                       {formatCurrency(order.da_thu)}
                     </TableCell>
 
                     {/* Còn nợ */}
-                    <TableCell className="text-right">
+                    <TableCell className="whitespace-nowrap text-right">
                       {isDebt ? (
                         <span className="font-semibold text-amber-700">
                           {formatCurrency(order.con_no)}

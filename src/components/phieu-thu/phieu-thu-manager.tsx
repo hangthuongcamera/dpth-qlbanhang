@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Check, ChevronDown, Eye, FileDown, Filter, Pencil, Plus, Printer, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Eye, FileDown, Filter, Pencil, Plus, Printer, RotateCcw, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ListPagination } from "@/components/ui/list-pagination";
 import { OrderNotificationToast, notifyOrder } from "@/components/don-hang/order-notification-toast";
@@ -210,7 +211,8 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
     } finally { setWorking(false); }
   }
 
-  return <div className="space-y-4 app-page">
+  return <div className="app-page">
+    <div className="mx-auto w-full max-w-[1400px] space-y-4">
     <OrderNotificationToast />
     <div className="app-list-actions">
       <Button onClick={() => setFormReceipt(null)}><Plus className="mr-2 h-4 w-4" />Lập phiếu thu</Button>
@@ -218,12 +220,11 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
     {formReceipt !== undefined && <ReceiptForm initial={formReceipt} customers={customers} orders={orders} onClose={() => setFormReceipt(undefined)} onSaved={() => { setFormReceipt(undefined); router.refresh(); }} />}
 
     <section className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="relative grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_180px_190px_auto] md:items-center md:gap-3">
-      <div className="relative col-span-2 min-w-0 md:col-span-1">
+      <div className="relative grid grid-cols-2 gap-2 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_160px_175px_auto] md:items-center md:gap-3">
+      <div className="relative col-span-2 min-w-0 lg:col-span-1">
         <label htmlFor="receipt-search" className="sr-only">Tìm phiếu thu</label>
         <div className="relative min-w-0">
-          <Search className="app-search-icon" />
-          <Input
+          <SearchInput
             id="receipt-search"
             value={search}
             onFocus={() => setSearchOpen(true)}
@@ -233,21 +234,16 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
             onCompositionEnd={(event) => { setIsComposingSearch(false); setSearch(event.currentTarget.value); }}
             onChange={(event) => { setSearch(event.target.value); setPage(1); setSearchOpen(true); }}
             placeholder="Mã phiếu, khách hàng, mã tham chiếu"
-            className="app-search-input app-search-input--clearable"
+            clearLabel="Xóa tìm kiếm phiếu thu"
+            clearTitle="Xóa tìm kiếm"
+            onClearMouseDown={(event) => event.preventDefault()}
+            onClear={() => { setSearch(""); setPage(1); setSearchOpen(true); document.getElementById("receipt-search")?.focus(); }}
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={searchOpen}
             aria-controls="receipt-search-suggestions"
             autoComplete="off"
           />
-          {search && <button
-            type="button"
-            aria-label="Xóa tìm kiếm phiếu thu"
-            title="Xóa tìm kiếm"
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => { setSearch(""); setPage(1); setSearchOpen(true); document.getElementById("receipt-search")?.focus(); }}
-            className="absolute right-0.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          ><X className="h-4 w-4" /></button>}
           {searchOpen && <div id="receipt-search-suggestions" role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
             {suggestions.map((receipt) => <button
               key={receipt.id}
@@ -282,14 +278,14 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
         </div>}
       </div>
       <div className="min-w-0">
-        <select aria-label="Lọc theo trạng thái phiếu thu" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); navigateList(1, { status: event.target.value }, true); }} className="h-10 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"><option value="all">Tất cả trạng thái</option><option value="nhap">Nháp</option><option value="da_xac_nhan">Đã xác nhận</option><option value="da_huy">Đã hủy</option></select>
+        <select aria-label="Lọc theo trạng thái phiếu thu" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); navigateList(1, { status: event.target.value }, true); }} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"><option value="all">Tất cả trạng thái</option><option value="nhap">Nháp</option><option value="da_xac_nhan">Đã xác nhận</option><option value="da_huy">Đã hủy</option></select>
       </div>
-      <div className="static col-span-2 min-w-0 md:relative md:col-span-1">
+      <div className="static col-span-2 min-w-0 md:relative lg:col-span-1">
         <Button type="button" variant="outline" aria-expanded={otherFiltersOpen} aria-controls="receipt-more-filters" onClick={() => { setOtherFiltersOpen((open) => !open); setDateMenuOpen(false); }} className="w-full justify-between px-3 font-normal text-slate-700">
           <span className="flex min-w-0 items-center gap-2"><Filter className="h-4 w-4 shrink-0 text-slate-500" /><span>Bộ lọc khác</span>{activeOtherFilterCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 px-1 text-xs font-medium text-primary">{activeOtherFilterCount}</span>}</span><ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
         </Button>
         {otherFiltersOpen && <div id="receipt-more-filters" className="absolute inset-x-0 top-full z-40 mt-1 grid gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-lg md:inset-x-auto md:right-0 md:w-84">
-          <label className="grid gap-1.5 text-sm font-medium text-slate-700">Phương thức thanh toán<select value={methodFilter} onChange={(event) => { setMethodFilter(event.target.value); setPage(1); navigateList(1, { method: event.target.value }, true); }} className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"><option value="all">Tất cả phương thức</option>{Object.entries(paymentLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-700">Phương thức thanh toán<select value={methodFilter} onChange={(event) => { setMethodFilter(event.target.value); setPage(1); navigateList(1, { method: event.target.value }, true); }} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"><option value="all">Tất cả phương thức</option>{Object.entries(paymentLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           {hasActiveFilters && <Button type="button" variant="ghost" size="md" onClick={handleResetFilters} className="justify-start px-2 text-slate-600 hover:text-slate-900"><RotateCcw className="h-4 w-4" />Đặt lại bộ lọc</Button>}
         </div>}
       </div>
@@ -361,16 +357,16 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
         )}
       </div>
 
-      <div className="hidden overflow-x-auto md:block"><table className="app-data-table w-full min-w-[850px] text-left text-sm">
+      <div className="hidden overflow-x-auto md:block"><table className="app-data-table w-full min-w-[720px] xl:min-w-0 text-left text-sm">
         <thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Mã phiếu thu</th><th className="px-4 py-3">Ngày thu</th><th className="px-4 py-3">Khách hàng</th><th className="px-4 py-3">Phương thức</th><th className="px-4 py-3 text-right">Số tiền</th><th className="px-4 py-3 text-right">Chưa phân bổ</th><th className="px-4 py-3">Trạng thái</th><th className="px-4 py-3 text-right">Thao tác</th></tr></thead>
         <tbody className="divide-y divide-slate-100">{receipts.map((receipt) => {
           const allocated = receipt.allocations.reduce((sum, item) => sum + Number(item.so_tien), 0);
           return <tr key={receipt.id}>
-            <td className="px-4 py-3 font-medium text-slate-800">{receipt.ma_phieu_thu}</td><td className="px-4 py-3">{dateOnly(receipt.ngay_thu)}</td>
-            <td className="px-4 py-3"><div className="font-medium">{receipt.customer?.ten_khach_hang ?? "—"}</div><div className="text-xs text-slate-500">{receipt.customer?.ma_khach_hang}</div></td>
-            <td className="px-4 py-3">{paymentLabels[receipt.phuong_thuc_thanh_toan] ?? receipt.phuong_thuc_thanh_toan}</td>
-            <td className="px-4 py-3 text-right font-medium">{formatCurrency(Number(receipt.tong_tien))}</td><td className="px-4 py-3 text-right">{formatCurrency(Math.max(0, Number(receipt.tong_tien) - allocated))}</td>
-            <td className="px-4 py-3"><span className={"rounded-full px-2.5 py-1 text-xs font-medium " + statusClass(receipt.trang_thai)}>{statusLabels[receipt.trang_thai] ?? receipt.trang_thai}</span></td>
+            <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-800">{receipt.ma_phieu_thu}</td><td className="whitespace-nowrap px-4 py-3">{dateOnly(receipt.ngay_thu)}</td>
+            <td className="min-w-[150px] px-4 py-3"><div className="font-medium">{receipt.customer?.ten_khach_hang ?? "—"}</div><div className="text-xs text-slate-500">{receipt.customer?.ma_khach_hang}</div></td>
+            <td className="whitespace-nowrap px-4 py-3">{paymentLabels[receipt.phuong_thuc_thanh_toan] ?? receipt.phuong_thuc_thanh_toan}</td>
+            <td className="whitespace-nowrap px-4 py-3 text-right font-medium">{formatCurrency(Number(receipt.tong_tien))}</td><td className="whitespace-nowrap px-4 py-3 text-right">{formatCurrency(Math.max(0, Number(receipt.tong_tien) - allocated))}</td>
+            <td className="whitespace-nowrap px-4 py-3"><span className={"rounded-full px-2.5 py-1 text-xs font-medium " + statusClass(receipt.trang_thai)}>{statusLabels[receipt.trang_thai] ?? receipt.trang_thai}</span></td>
             <td className="px-4 py-3"><div className="flex justify-end gap-1">
               <Button type="button" size="icon-sm" variant="outline" aria-label="Xem phiếu thu" title="Xem phiếu thu" onClick={() => setViewReceipt(receipt)}><Eye className="h-4 w-4" /></Button>
               {receipt.trang_thai === "nhap" && <Button type="button" size="icon-sm" variant="outline" aria-label="Sửa phiếu nháp" title="Sửa phiếu nháp" onClick={() => setFormReceipt(receipt)}><Pencil className="h-4 w-4" /></Button>}
@@ -415,6 +411,7 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
         <DialogFooter><Button variant="outline" onClick={() => setCancelReceipt(null)} disabled={working}>Đóng</Button><Button variant="destructive" onClick={() => void handleCancel()} disabled={working || !cancelReason.trim()}>{working ? "Đang hủy..." : "Xác nhận hủy"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
+    </div>
   </div>;
 }
 
@@ -490,15 +487,14 @@ function ReceiptForm({ initial, customers, orders, onClose, onSaved }: {
   }
 
   return <>
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <section className="mx-auto w-full max-w-5xl space-y-4 rounded-xl border border-slate-200 bg-white p-4 md:p-5 shadow-sm">
       <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold text-slate-900">{initial ? "Sửa phiếu nháp " + initial.ma_phieu_thu : "Lập phiếu thu"}</h2><p className="text-sm text-slate-500">Phiếu nháp chưa ảnh hưởng công nợ.</p></div><Button variant="ghost" size="icon" onClick={onClose} aria-label="Đóng form"><X className="h-4 w-4" /></Button></div>
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <div className="grid gap-3 md:grid-cols-2">
         <div className="relative grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
           <label htmlFor="receipt-customer-search">Khách hàng <span className="text-red-600">*</span></label>
           <div className="relative">
-            <Search className="app-search-icon" />
-            <Input
+            <SearchInput
               id="receipt-customer-search"
               value={customerSearch}
               onFocus={() => setCustomerSearchOpen(true)}
@@ -506,21 +502,16 @@ function ReceiptForm({ initial, customers, orders, onClose, onSaved }: {
               onKeyDown={(event) => { if (event.key === "Escape") setCustomerSearchOpen(false); }}
               onChange={(event) => { setCustomerSearch(event.target.value); setCustomerId(""); setAllocations({}); setCustomerSearchOpen(true); }}
               placeholder="Mã, tên hoặc số điện thoại"
-              className="app-search-input app-search-input--clearable"
+              clearLabel="Xóa tìm kiếm khách hàng"
+              clearTitle="Xóa tìm kiếm"
+              onClearMouseDown={(event) => event.preventDefault()}
+              onClear={() => { setCustomerSearch(""); setCustomerId(""); setAllocations({}); setCustomerSearchOpen(true); document.getElementById("receipt-customer-search")?.focus(); }}
               role="combobox"
               aria-autocomplete="list"
               aria-expanded={customerSearchOpen}
               aria-controls="receipt-customer-suggestions"
               autoComplete="off"
             />
-            {customerSearch && <button
-              type="button"
-              aria-label="Xóa tìm kiếm khách hàng"
-              title="Xóa tìm kiếm"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => { setCustomerSearch(""); setCustomerId(""); setAllocations({}); setCustomerSearchOpen(true); document.getElementById("receipt-customer-search")?.focus(); }}
-              className="absolute right-0.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-            ><X className="h-4 w-4" /></button>}
             {customerSearchOpen && <div id="receipt-customer-suggestions" role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
               {customerSuggestions.map((item) => <button
                 key={item.id}
@@ -537,7 +528,7 @@ function ReceiptForm({ initial, customers, orders, onClose, onSaved }: {
         </div>
         <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700"><span>Ngày thu</span><Input className="h-10 w-full" type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
         <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700"><span>Số tiền thu</span><Input className="h-10 w-full" inputMode="numeric" value={amount} onChange={(event) => setAmount(formatNumber(parseCurrencyInput(event.target.value)))} placeholder="Nhập số tiền" required /></label>
-        <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700"><span>Phương thức thanh toán</span><select value={method} onChange={(event) => setMethod(event.target.value)} className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 font-normal">{Object.entries(paymentLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700"><span>Phương thức thanh toán</span><select value={method} onChange={(event) => setMethod(event.target.value)} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">{Object.entries(paymentLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 md:col-span-2"><span>Ghi chú</span><Input className="h-10 w-full" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Nội dung thu tiền" /></label>
       </div>
       <div className="space-y-3 border-t pt-4">

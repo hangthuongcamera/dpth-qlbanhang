@@ -14,7 +14,8 @@ export default async function ChiTietNhomKhachHangPage({ params }: { params: Pro
     return <div className="app-page text-sm text-slate-600">Không thể tải thông tin nhóm khách hàng.</div>;
   }
   return (
-    <div className="space-y-4 md:space-y-5 app-page">
+    <div className="app-page">
+      <div className="mx-auto w-full max-w-5xl space-y-4 md:space-y-5">
       <div className="app-list-actions">
         <Link href="/nhom-khach-hang" className={buttonVariants({ variant: "outline", size: "default" })}>Quay lại</Link>
         <Link href={`/nhom-khach-hang/${group.id}/chinh-sua`} className={buttonVariants({ variant: "outline", size: "default" })}><Pencil />Sửa nhóm</Link>
@@ -46,6 +47,7 @@ export default async function ChiTietNhomKhachHangPage({ params }: { params: Pro
           <thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Mã khách hàng</th><th className="px-4 py-3">Tên khách hàng</th><th className="px-4 py-3">Số điện thoại</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Trạng thái</th></tr></thead>
           <tbody className="divide-y divide-slate-100">{customers.map((customer) => <tr key={customer.id}><td className="px-4 py-3 font-medium text-slate-700">{customer.ma_khach_hang}</td><td className="px-4 py-3">{customer.ten_khach_hang}</td><td className="px-4 py-3">{customer.so_dien_thoai || "—"}</td><td className="px-4 py-3">{customer.email || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${customer.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{customer.trang_thai ? "Đang hoạt động" : "Ngừng hoạt động"}</span></td></tr>)}{customers.length === 0 && <tr><td colSpan={5} className="px-4 py-12 text-center text-slate-500">Nhóm này chưa có khách hàng.</td></tr>}</tbody>
         </table>
+      </div>
       </div>
     </div>
   );

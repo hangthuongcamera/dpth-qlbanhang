@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Save, Search, Trash2 } from "lucide-react";
+import { Save, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { Textarea } from "@/components/ui/textarea";
 import { capNhatDonHang } from "@/lib/supabase/don-hang-actions";
 import { notifyOrder, setPendingOrderNotification } from "@/components/don-hang/order-notification-toast";
@@ -171,11 +172,12 @@ export function OrderEditForm({ order, initialLines, customers, products, groups
 
     <section className="overflow-visible rounded-xl border bg-white">
       <div className="border-b p-4"><h2 className="font-semibold">Sản phẩm trong đơn</h2></div>
-      <div className="p-4"><div className="relative grid gap-1.5 text-sm font-medium">
+      <div className="p-4"><div className="grid gap-1.5 text-sm font-medium">
         <label htmlFor="edit-product-search">Thêm sản phẩm hoặc biến thể</label>
-        <Search aria-hidden="true" className="app-search-icon" />
-        <Input id="edit-product-search" value={productSearch} onFocus={() => setSearchOpen(true)} onClick={() => setSearchOpen(true)} onBlur={() => window.setTimeout(() => setSearchOpen(false), 180)} onChange={(event) => { setProductSearch(event.target.value); setSearchOpen(true); }} placeholder="Tìm theo mã, SKU hoặc tên sản phẩm" autoComplete="off" className="app-search-input" />
-        {searchOpen && <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{results.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addProduct(product, variant)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"><span className="block font-medium">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}</span></button>)}{results.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
+        <div className="relative">
+          <SearchInput id="edit-product-search" value={productSearch} onFocus={() => setSearchOpen(true)} onClick={() => setSearchOpen(true)} onBlur={() => window.setTimeout(() => setSearchOpen(false), 180)} onChange={(event) => { setProductSearch(event.target.value); setSearchOpen(true); }} placeholder="Tìm theo mã, SKU hoặc tên sản phẩm" autoComplete="off" />
+          {searchOpen && <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{results.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addProduct(product, variant)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"><span className="block font-medium">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}</span></button>)}{results.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
+        </div>
       </div></div>
 
       <div className="hidden overflow-x-auto px-4 pb-4 md:block"><table className="app-data-table w-full min-w-[720px] text-left text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-3 py-2">Sản phẩm / biến thể</th><th className="px-3 py-2">ĐVT</th><th className="px-3 py-2">Số lượng</th><th className="px-3 py-2">Đơn giá</th><th className="px-3 py-2">Thành tiền</th><th /></tr></thead><tbody className="divide-y">{lines.map((line) => <tr key={line.key}><td className="max-w-sm px-3 py-3 font-medium">{line.label}</td><td className="px-3 py-3">{line.unit || "—"}</td><td className="px-3 py-3"><Input type="number" min="1" step="1" value={line.qty} onChange={(event) => { const qty = Number(event.target.value); if (Number.isSafeInteger(qty) && qty >= 1) setLines((current) => current.map((item) => item.key === line.key ? { ...item, qty } : item)); }} className="w-24" /></td><td className="px-3 py-3">{priceInput(line)}</td><td className="whitespace-nowrap px-3 py-3">{formatCurrency(line.qty * line.price)}</td><td className="px-3 py-3"><Button type="button" size="icon" variant="ghost" aria-label={`Xóa ${line.label}`} onClick={() => setLines((current) => current.filter((item) => item.key !== line.key))}><Trash2 className="h-4 w-4 text-red-600" /></Button></td></tr>)}</tbody></table></div>

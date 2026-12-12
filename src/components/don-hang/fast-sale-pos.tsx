@@ -136,7 +136,7 @@ export function FastSalePos({ customers, products, groups, prices }: { customers
   </div>;
 
   return (
-    <div className="space-y-4">
+    <div>
       <OrderNotificationToast />
       {tabs.map((tab) => (
         <FastSaleTabPanel key={tab.id} tab={tab} activeId={activeId} customers={customers} products={products} groups={groups} prices={prices} tabsHeader={activeId === tab.id ? tabsHeader : null} onCustomerChange={updateCustomerTitle} onDirtyChange={updateDirty} onComplete={completeTab} />

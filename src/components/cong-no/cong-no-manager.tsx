@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, AlertTriangle, Users, Wallet } from "lucide-react";
+import { AlertTriangle, Users, Wallet } from "lucide-react";
 import { ListPagination } from "@/components/ui/list-pagination";
+import { SearchInput } from "@/components/ui/search-input";
 import { CongNoLedger, type DebtLedgerCustomer, type DebtTransaction } from "@/components/cong-no/cong-no-ledger";
 import { formatCurrency } from "@/types/don-hang";
 
@@ -26,20 +27,20 @@ export function CongNoManager({ customers, transactionsByCustomer }: { customers
   const attention = customers.filter((c) => alertLevel(c) !== "normal").length;
   if (selected) {
     const detailCustomer: DebtLedgerCustomer = { ma_khach_hang: selected.ma_khach_hang, ten_khach_hang: selected.ten_khach_hang, so_dien_thoai: selected.so_dien_thoai, han_muc_cong_no: selected.han_muc_cong_no, cong_no_hien_tai: selected.cong_no_hien_tai, han_muc_cong_no_con_lai: selected.han_muc_cong_no_con_lai };
-    return <section className="space-y-4 md:space-y-5"><button onClick={() => setSelected(null)} className="text-sm text-slate-600 hover:text-primary">← Quay lại danh sách công nợ</button><header><p className="text-sm text-slate-500">{selected.ten_khach_hang} · {selected.ma_khach_hang}{selected.so_dien_thoai ? ` · ${selected.so_dien_thoai}` : ""}</p></header><CongNoLedger customer={detailCustomer} transactions={transactionsByCustomer[selected.id] ?? []}/></section>;
+    return <section className="mx-auto w-full max-w-6xl space-y-4 md:space-y-5"><button onClick={() => setSelected(null)} className="text-sm text-slate-600 hover:text-primary">← Quay lại danh sách công nợ</button><header><p className="text-sm text-slate-500">{selected.ten_khach_hang} · {selected.ma_khach_hang}{selected.so_dien_thoai ? ` · ${selected.so_dien_thoai}` : ""}</p></header><CongNoLedger customer={detailCustomer} transactions={transactionsByCustomer[selected.id] ?? []}/></section>;
   }
   const badge = (customer: CongNoCustomer) => {
     const level = alertLevel(customer);
     return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${level === "over" ? "bg-red-50 text-red-700" : level === "warning" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>{level !== "normal" && <AlertTriangle className="h-3.5 w-3.5" />}{level === "over" ? "Vượt hạn mức" : level === "warning" ? "Từ 90% hạn mức" : "Trong hạn mức"}</span>;
   };
-  return <section className="space-y-4 md:space-y-5">
+  return <section className="mx-auto w-full max-w-6xl space-y-4 md:space-y-5">
     <div className="grid gap-3 md:grid-cols-3">
       <div className="rounded-xl border bg-white p-3"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Tổng dư nợ</div><p className="mt-2 text-xl font-semibold">{formatCurrency(totalDebt)}</p></div>
       <div className="rounded-xl border bg-white p-3"><div className="flex items-center gap-2 text-sm text-slate-500"><Users className="h-4 w-4"/>Khách hàng đang nợ</div><p className="mt-2 text-xl font-semibold">{customers.length}</p></div>
       <div className="rounded-xl border bg-white p-3"><div className="flex items-center gap-2 text-sm text-slate-500"><AlertTriangle className="h-4 w-4"/>Chạm hoặc vượt ngưỡng cảnh báo</div><p className="mt-2 text-xl font-semibold">{attention}</p></div>
     </div>
-    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <label className="relative block w-full md:max-w-md"><Search className="app-search-icon"/><input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Tìm theo mã, tên hoặc số điện thoại" className="app-search-input"/></label>
+    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 md:flex-row md:items-center md:justify-between">
+      <label className="block w-full md:max-w-md"><SearchInput value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Tìm theo mã, tên hoặc số điện thoại" /></label>
       <p className="text-sm text-slate-500">{filtered.length} khách hàng đang nợ</p>
     </div>
     <div className="app-data-table-shell hidden overflow-hidden rounded-xl border bg-white md:block"><table className="app-data-table w-full text-left text-sm"><thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Khách hàng</th><th className="px-4 py-3">Số điện thoại</th><th className="px-4 py-3 text-right">Dư nợ</th><th className="px-4 py-3 text-right">Hạn mức</th><th className="px-4 py-3 text-right">Còn lại</th><th className="px-4 py-3">Cảnh báo</th></tr></thead><tbody className="divide-y">{shown.map((c) => <tr key={c.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setSelected(c)}><td className="px-4 py-3"><button className="text-left font-medium text-slate-800 hover:text-primary">{c.ten_khach_hang}</button><div className="text-xs text-slate-500">{c.ma_khach_hang}</div></td><td className="px-4 py-3">{c.so_dien_thoai || "—"}</td><td className="px-4 py-3 text-right font-semibold">{formatCurrency(c.cong_no_hien_tai)}</td><td className="px-4 py-3 text-right">{formatCurrency(c.han_muc_cong_no)}</td><td className="px-4 py-3 text-right">{formatCurrency(c.han_muc_cong_no_con_lai)}</td><td className="px-4 py-3">{badge(c)}</td></tr>)}{shown.length === 0 && <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-500">{search ? "Không tìm thấy khách hàng phù hợp." : "Hiện không có khách hàng đang nợ."}</td></tr>}</tbody></table></div>

@@ -190,7 +190,7 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
   const periodLabel = (key: string) => grouping === "month" ? key.slice(5) + "/" + key.slice(0, 4) : displayDate(key);
 
   return (
-    <main className="space-y-4 md:space-y-6 app-page">
+    <main className="mx-auto w-full max-w-7xl space-y-4 md:space-y-6 app-page">
       {/* Thanh chuyển đổi Tab Báo cáo */}
       <div className="grid grid-cols-2 gap-2 border-b border-slate-200 pb-3 md:flex md:items-center" role="tablist" aria-label="Loại báo cáo">
         <Link
@@ -224,11 +224,11 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
         <input type="hidden" name="tab" value={currentTab} />
         <label className="grid min-w-0 gap-1 text-sm text-slate-600 font-medium">
           Từ ngày
-          <input type="date" name="fromDate" defaultValue={fromDate} max={toDate} className="h-10 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900" />
+          <input type="date" name="fromDate" defaultValue={fromDate} max={toDate} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
         </label>
         <label className="grid min-w-0 gap-1 text-sm text-slate-600 font-medium">
           Đến ngày
-          <input type="date" name="toDate" defaultValue={toDate} min={fromDate} max={today} className="h-10 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900" />
+          <input type="date" name="toDate" defaultValue={toDate} min={fromDate} max={today} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
         </label>
         <button type="submit" className="col-span-2 h-10 w-full rounded-lg bg-primary px-5 font-medium text-primary-foreground transition hover:bg-primary/90 md:col-span-1 md:w-auto">
           Xem báo cáo
@@ -258,7 +258,7 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
                 {periodKeys.map((key) => {
                   const val = periodRevenue.get(key) ?? 0;
                   return (
-                    <div key={key} className="grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                    <div key={key} className="grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-3 text-sm md:grid-cols-[7.5rem_minmax(0,1fr)_auto]">
                       <span className="text-slate-500">{periodLabel(key)}</span>
                       <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                         <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(2, (val / maxRevenue) * 100)}%` }} />
@@ -302,7 +302,7 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
                   ))}
                 </div>
                 <div className="mt-4 hidden overflow-x-auto md:block">
-                  <table className="app-data-table app-data-table--compact w-full min-w-[420px] text-left text-sm">
+                  <table className="app-data-table app-data-table--compact w-full text-left text-sm">
                     <thead className="border-b border-slate-200 text-xs text-slate-500 font-semibold bg-slate-50">
                       <tr>
                         <th className="py-2.5 px-3">#</th>
@@ -461,7 +461,7 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
                     ))}
                   </div>
                   <div className="mt-4 hidden overflow-x-auto md:block">
-                    <table className="app-data-table app-data-table--compact w-full min-w-[500px] text-left text-sm">
+                    <table className="app-data-table app-data-table--compact w-full text-left text-sm">
                       <thead className="border-b border-slate-200 text-xs text-slate-500 font-semibold bg-slate-50">
                         <tr>
                           <th className="py-2.5 px-3">#</th>
