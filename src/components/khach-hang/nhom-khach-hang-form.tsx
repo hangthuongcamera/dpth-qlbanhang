@@ -28,7 +28,6 @@ export function NhomKhachHangForm({
   const [searchOpen, setSearchOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const originalCustomerIds = useMemo(() => new Set(currentCustomers.map((customer) => customer.id)), [currentCustomers]);
   const customerOptions = useMemo(() => [...currentCustomers, ...availableCustomers], [currentCustomers, availableCustomers]);
   const selectedCustomers = useMemo(() => customerOptions.filter((customer) => selected.includes(customer.id)), [customerOptions, selected]);
   const filteredCustomers = useMemo(() => {

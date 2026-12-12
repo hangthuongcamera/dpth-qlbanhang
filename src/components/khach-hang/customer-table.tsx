@@ -91,10 +91,6 @@ export function CustomerTable({
     return () => clearTimeout(timeoutId);
   }, [notification]);
 
-const getInitial = (name: string) => {
-    return name?.trim().charAt(0).toUpperCase() || "?";
-  };
-
   const handleEdit = (id: string) => {
     router.push(`/danh-sach-khach-hang/${id}/chinh-sua`);
   };

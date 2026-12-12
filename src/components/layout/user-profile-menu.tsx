@@ -37,8 +37,11 @@ export function UserProfileMenu({
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
-      window.location.href = "/login";
     } catch {
+      // Vẫn chuyển về trang đăng nhập nếu đăng xuất lỗi.
+    } finally {
+      // Tải lại toàn trang để xóa dữ liệu phiên cũ trong bộ nhớ trình duyệt.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/login";
     }
   }

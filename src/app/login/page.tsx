@@ -36,6 +36,8 @@ export default function LoginPage() {
         } catch {
           // Điều hướng vẫn tiếp tục nếu trình duyệt không cho dùng sessionStorage.
         }
+        // Tải lại toàn trang để layout máy chủ đọc phiên đăng nhập mới.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = "/dashboard";
       } catch {
         setError("Không thể đăng nhập. Vui lòng kiểm tra kết nối và thử lại.");

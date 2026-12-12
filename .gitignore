@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 *.md
+
+# mã khôi phục / bí mật tài khoản — không commit
+*recovery-codes*
