@@ -78,7 +78,7 @@ export function UserProfileMenu({
                 <p className="text-sm font-semibold leading-none text-slate-900">{displayName}</p>
                 <div className="flex items-center gap-1.5 pt-0.5">
                   <span
-                    className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+                    className={`app-badge ${
                       vaiTro === "owner"
                         ? "bg-red-50 text-primary border border-red-200"
                         : "bg-slate-100 text-slate-700"

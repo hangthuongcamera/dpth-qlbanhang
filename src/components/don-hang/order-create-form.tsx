@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/ui/search-input";
+import { Switch } from "@/components/ui/switch";
 import { taoDonHang } from "@/lib/supabase/don-hang-actions";
 import { notifyOrder, OrderNotificationToast, setPendingOrderNotification } from "@/components/don-hang/order-notification-toast";
 import { formatCurrency, formatNumber, parseCurrencyInput } from "@/types/don-hang";
@@ -377,11 +378,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
       {pos && <>
         <div className="flex items-center justify-between gap-3 text-sm leading-5 lg:col-span-2 lg:grid lg:grid-cols-[165px_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-2">
           <span className="whitespace-nowrap font-medium">Giao hàng</span>
-          <button type="button" role="switch" aria-label="Giao hàng" aria-checked={deliveryEnabled} onClick={() => { if (deliveryEnabled) setShipping(0); setDeliveryEnabled((current) => !current); }} className="h-10 lg:h-6 justify-self-start inline-flex items-center rounded-lg p-0 text-sm leading-5 font-medium text-slate-700 transition">
-            <span className={`relative h-5 w-9 rounded-full transition-colors ${deliveryEnabled ? "bg-primary" : "bg-slate-300"}`}>
-            <span className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${deliveryEnabled ? "translate-x-4" : "translate-x-0"}`} />
-            </span>
-          </button>
+          <Switch label="Giao hàng" checked={deliveryEnabled} onCheckedChange={(next) => { if (!next) setShipping(0); setDeliveryEnabled(next); }} className="justify-self-start lg:h-6" />
         </div>
         {deliveryEnabled && <div className="grid grid-cols-1 gap-3 lg:col-span-2 lg:gap-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Thông tin giao hàng</p>

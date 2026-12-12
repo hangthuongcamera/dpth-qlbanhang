@@ -125,7 +125,7 @@ export function FastSalePos({ customers, products, groups, prices }: { customers
         <button type="button" id={`pos-tab-${tab.id}`} role="tab" aria-selected={activeId === tab.id} aria-controls={`pos-panel-${tab.id}`} onClick={() => setActiveId(tab.id)} className="max-w-36 truncate px-2.5 py-2 text-sm font-medium md:max-w-52 md:px-3">
           {tab.title}
         </button>
-        <button type="button" onClick={() => closeTab(tab.id)} aria-label={`Đóng đơn ${tab.title}`} className={`mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md transition ${activeId === tab.id ? "text-slate-400 hover:bg-slate-100 hover:text-slate-700" : "text-primary-foreground/70 hover:bg-white/15 hover:text-primary-foreground"}`}>
+        <button type="button" onClick={() => closeTab(tab.id)} aria-label={`Đóng đơn ${tab.title}`} className={`mr-1 inline-flex h-10 w-10 items-center justify-center rounded-md transition lg:h-8 lg:w-8 ${activeId === tab.id ? "text-slate-400 hover:bg-slate-100 hover:text-slate-700" : "text-primary-foreground/70 hover:bg-white/15 hover:text-primary-foreground"}`}>
           <X className="h-4 w-4" />
         </button>
       </div>

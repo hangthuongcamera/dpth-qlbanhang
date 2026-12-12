@@ -208,10 +208,10 @@ export function BangGiaNhomManager({ products, groups, selectedGroupId }: { prod
   const visibleProducts = filteredProducts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return <div className="min-w-0 app-page">
-    <div className="mx-auto w-full max-w-6xl min-w-0 space-y-4">
+    <div className="w-full max-w-[1400px] min-w-0 space-y-4">
     <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] md:items-end">
-      <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
-        Tìm sản phẩm
+      <label className="grid min-w-0">
+        <span className="sr-only">Tìm sản phẩm</span>
         <SearchInput
           type="search"
           value={searchInput}

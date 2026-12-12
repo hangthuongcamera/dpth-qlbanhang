@@ -289,7 +289,7 @@ const getInitial = (name: string) => {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] min-w-0 space-y-4">
+    <div className="w-full max-w-[1400px] min-w-0 space-y-4">
       {/* Thông báo */}
       {notification && (
         <div

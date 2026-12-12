@@ -18,8 +18,8 @@ export default async function ChinhSuaSanPhamPage({ params }: PageProps) {
   const categories = await getLoaiSanPham(true);
   return (
     <div className="app-page">
-      <div className="app-detail-header mx-auto mb-4 md:mb-5 w-full max-w-5xl">
-        <div><h1 className="text-xl font-semibold text-slate-900">Chỉnh sửa sản phẩm</h1><p className="mt-1 text-sm text-slate-500">{product.ten_san_pham} · {product.ma_san_pham}</p></div>
+      <div className="app-detail-header mb-4 md:mb-5 w-full max-w-5xl">
+        <p className="min-w-0 text-sm text-slate-500"><span className="font-medium text-slate-900">{product.ten_san_pham}</span> · {product.ma_san_pham}</p>
         <Link className={buttonVariants({ variant: "outline" })} href="/danh-sach-san-pham">Quay lại</Link>
       </div>
       <ProductForm categories={categories} product={product} />

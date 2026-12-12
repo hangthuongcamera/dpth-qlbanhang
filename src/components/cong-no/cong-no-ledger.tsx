@@ -69,7 +69,7 @@ export function CongNoLedger({ customer, transactions }: { customer: DebtLedgerC
                 <p className="font-semibold text-slate-900">{t.ma_tham_chieu}</p>
                 <p className="text-xs text-slate-500">{transactionLabel(t.ngay_giao_dich)}</p>
               </div>
-              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${isIncrease ? "bg-amber-50 text-amber-700" : isDecrease ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+              <span className={`shrink-0 app-badge ${isIncrease ? "bg-amber-50 text-amber-700" : isDecrease ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                 {isIncrease ? "Tăng nợ" : isDecrease ? "Giảm nợ" : "Điều chỉnh"}
               </span>
             </div>

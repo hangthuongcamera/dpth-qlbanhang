@@ -234,22 +234,12 @@ export function OrderTable({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] space-y-4">
+    <div className="w-full max-w-[1400px] space-y-4">
       <OrderNotificationToast />
 
-      {/* Top Header & Actions */}
-      <div className="app-list-actions">
-        <Link href="/don-dat-hang" className={buttonVariants({ variant: "outline" })}>
-          + Đơn đặt hàng
-        </Link>
-        <Link href="/ban-nhanh" target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
-          + Bán nhanh
-        </Link>
-      </div>
-
-      {/* Filters Card */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="relative grid grid-cols-2 gap-2 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_160px_175px_auto] md:items-center md:gap-3">
+      {/* Filters & Actions Card */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="relative grid grid-cols-2 gap-2 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_160px_175px_auto] xl:grid-cols-[minmax(0,1fr)_150px_165px_auto_auto] md:items-center md:gap-3">
           <div className="relative col-span-2 min-w-0 lg:col-span-1">
             <SearchInput
               type="text"
@@ -292,7 +282,7 @@ export function OrderTable({
                   <button type="button" onClick={() => setShowCustomDateInputs(true)} className={`rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50 ${showCustomDateInputs ? "font-medium text-primary" : "text-slate-700"}`}>Tùy chỉnh</button>
                 </div>
                 {showCustomDateInputs && (
-                  <div className="mt-2 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2">
+                  <div className="mt-2 grid gap-3 border-t border-slate-100 pt-3 md:grid-cols-2">
                     <label className="grid gap-1.5 text-xs font-medium text-slate-600">
                       Từ ngày
                       <Input type="date" value={fromDate} onChange={(e) => navigateWithParams(buildParams({ page: 1, fromDate: e.target.value }))} className="h-9 w-full px-2 text-sm" />
@@ -366,11 +356,20 @@ export function OrderTable({
               </div>
             )}
           </div>
+
+          <div className="col-span-2 grid grid-cols-2 gap-2 lg:col-span-4 lg:flex lg:justify-end xl:col-span-1">
+            <Link href="/don-dat-hang" className={buttonVariants({ variant: "outline" })}>
+              + Đơn đặt hàng
+            </Link>
+            <Link href="/ban-nhanh" target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
+              + Bán nhanh
+            </Link>
+          </div>
         </div>
       </div>
 
       {/* Main Table Container */}
-      <div className="app-data-table-shell overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="app-data-table-shell overflow-hidden rounded-xl border border-slate-200 bg-white max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
         {/* Desktop Table View */}
         <div className="hidden md:block overflow-x-auto">
           <Table>
@@ -409,7 +408,7 @@ export function OrderTable({
                     {/* Loại đơn */}
                     <TableCell className="whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${typeBadge.badgeClass}`}
+                        className={`app-badge ${typeBadge.badgeClass}`}
                       >
                         {typeBadge.label}
                       </span>
@@ -435,7 +434,7 @@ export function OrderTable({
                     {/* Trạng thái */}
                     <TableCell className="whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge.badgeClass}`}
+                        className={`app-badge ${statusBadge.badgeClass}`}
                       >
                         {statusBadge.label}
                       </span>
@@ -501,14 +500,14 @@ export function OrderTable({
         </div>
 
         {/* Mobile Cards View */}
-        <div className="md:hidden divide-y divide-slate-100">
+        <div className="space-y-3 md:hidden">
           {orders.map((order) => {
             const statusBadge = getTrangThaiBadge(order.trang_thai);
             const typeBadge = getLoaiDonHangBadge(order.loai_don_hang);
             const isDebt = order.con_no > 0;
 
             return (
-              <div key={order.id} className="p-4 space-y-3">
+              <div key={order.id} className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                 {/* Header: Mã đơn + Badges */}
                 <div className="flex items-start justify-between gap-2">
                   <Link
@@ -519,12 +518,12 @@ export function OrderTable({
                   </Link>
                   <div className="flex flex-wrap items-center justify-end gap-1.5">
                     <span
-                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${typeBadge.badgeClass}`}
+                      className={`app-badge ${typeBadge.badgeClass}`}
                     >
                       {typeBadge.label}
                     </span>
                     <span
-                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${statusBadge.badgeClass}`}
+                      className={`app-badge ${statusBadge.badgeClass}`}
                     >
                       {statusBadge.label}
                     </span>
@@ -589,7 +588,7 @@ export function OrderTable({
           })}
 
           {orders.length === 0 && (
-            <div className="py-10 text-center text-sm text-slate-500">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-500">
               Không tìm thấy đơn hàng nào phù hợp với bộ lọc.
             </div>
           )}
@@ -597,7 +596,7 @@ export function OrderTable({
 
 
         {/* Pagination Footer */}
-        <div className="px-4 pb-3">
+        <div className="md:px-4 md:pb-3">
           <ListPagination
             currentPage={currentPage}
             totalPages={totalPages}

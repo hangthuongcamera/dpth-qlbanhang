@@ -35,12 +35,8 @@ export default async function EditCustomerPage({
 
   return (
     <div className="space-y-4 md:space-y-6 app-page">
-      <div className="mx-auto w-full max-w-5xl">
-        <h1 className="hidden text-2xl font-semibold tracking-tight text-slate-900 md:block">
-          Chỉnh sửa khách hàng
-        </h1>
-
-        <p className="mt-1 text-sm text-slate-500">
+      <div className="w-full max-w-5xl">
+        <p className="text-sm text-slate-500">
           Cập nhật thông tin khách hàng {customer.ma_khach_hang}.
         </p>
       </div>

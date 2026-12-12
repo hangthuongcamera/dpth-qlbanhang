@@ -63,11 +63,11 @@ export default async function ChinhSuaDonHangPage({ params }: { params: Promise<
   };
 
   return <div className="app-page">
-    <div className="app-detail-header mx-auto mb-4 md:mb-5 w-full max-w-6xl">
-      <div><h1 className="text-xl font-semibold text-slate-900">Chỉnh sửa đơn {order.ma_don_hang}</h1><p className="mt-1 text-sm text-slate-500">Khách hàng và loại đơn được giữ nguyên.</p></div>
+    <div className="app-detail-header mb-4 md:mb-5 w-full max-w-6xl">
+      <p className="min-w-0 text-sm text-slate-500"><span className="font-medium text-slate-900">Đơn {order.ma_don_hang}</span> · Khách hàng và loại đơn được giữ nguyên.</p>
       <Link href={`/danh-sach-don-hang/${id}`} className={buttonVariants({ variant: "outline" })}>Quay lại</Link>
     </div>
-    <div className="mx-auto w-full max-w-6xl"><OrderEditForm order={pageOrder} initialLines={initialLines} {...productData} /></div>
+    <div className="w-full max-w-6xl"><OrderEditForm order={pageOrder} initialLines={initialLines} {...productData} /></div>
   </div>;
 }
 

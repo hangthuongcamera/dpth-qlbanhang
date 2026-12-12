@@ -27,13 +27,13 @@ export function CongNoManager({ customers, transactionsByCustomer }: { customers
   const attention = customers.filter((c) => alertLevel(c) !== "normal").length;
   if (selected) {
     const detailCustomer: DebtLedgerCustomer = { ma_khach_hang: selected.ma_khach_hang, ten_khach_hang: selected.ten_khach_hang, so_dien_thoai: selected.so_dien_thoai, han_muc_cong_no: selected.han_muc_cong_no, cong_no_hien_tai: selected.cong_no_hien_tai, han_muc_cong_no_con_lai: selected.han_muc_cong_no_con_lai };
-    return <section className="mx-auto w-full max-w-6xl space-y-4 md:space-y-5"><button onClick={() => setSelected(null)} className="text-sm text-slate-600 hover:text-primary">← Quay lại danh sách công nợ</button><header><p className="text-sm text-slate-500">{selected.ten_khach_hang} · {selected.ma_khach_hang}{selected.so_dien_thoai ? ` · ${selected.so_dien_thoai}` : ""}</p></header><CongNoLedger customer={detailCustomer} transactions={transactionsByCustomer[selected.id] ?? []}/></section>;
+    return <section className="w-full max-w-[1400px] space-y-4 md:space-y-5"><button onClick={() => setSelected(null)} className="text-sm text-slate-600 hover:text-primary">← Quay lại danh sách công nợ</button><header><p className="text-sm text-slate-500">{selected.ten_khach_hang} · {selected.ma_khach_hang}{selected.so_dien_thoai ? ` · ${selected.so_dien_thoai}` : ""}</p></header><CongNoLedger customer={detailCustomer} transactions={transactionsByCustomer[selected.id] ?? []}/></section>;
   }
   const badge = (customer: CongNoCustomer) => {
     const level = alertLevel(customer);
-    return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${level === "over" ? "bg-red-50 text-red-700" : level === "warning" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>{level !== "normal" && <AlertTriangle className="h-3.5 w-3.5" />}{level === "over" ? "Vượt hạn mức" : level === "warning" ? "Từ 90% hạn mức" : "Trong hạn mức"}</span>;
+    return <span className={`app-badge ${level === "over" ? "bg-red-50 text-red-700" : level === "warning" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>{level !== "normal" && <AlertTriangle className="h-3.5 w-3.5" />}{level === "over" ? "Vượt hạn mức" : level === "warning" ? "Từ 90% hạn mức" : "Trong hạn mức"}</span>;
   };
-  return <section className="mx-auto w-full max-w-6xl space-y-4 md:space-y-5">
+  return <section className="w-full max-w-[1400px] space-y-4 md:space-y-5">
     <div className="grid gap-3 md:grid-cols-3">
       <div className="rounded-xl border bg-white p-3"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Tổng dư nợ</div><p className="mt-2 text-xl font-semibold">{formatCurrency(totalDebt)}</p></div>
       <div className="rounded-xl border bg-white p-3"><div className="flex items-center gap-2 text-sm text-slate-500"><Users className="h-4 w-4"/>Khách hàng đang nợ</div><p className="mt-2 text-xl font-semibold">{customers.length}</p></div>

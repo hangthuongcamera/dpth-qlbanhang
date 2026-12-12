@@ -32,7 +32,7 @@ export function CuaHangSettingsForm({ settings }: { settings: CuaHangSettings })
     notifyOrder({ type: state.ok ? "success" : "error", message: state.message });
   }, [state]);
 
-  return <form action={formAction} className="mx-auto w-full max-w-5xl space-y-4 md:space-y-6">
+  return <form action={formAction} className="w-full max-w-5xl space-y-4 md:space-y-6">
     <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <h2 className="font-semibold text-slate-900">Thông tin cửa hàng trên hóa đơn</h2>
       <p className="mt-1 text-sm text-slate-500">Thông tin này được đưa vào bill K80 và phiếu giao hàng A4/A5.</p>

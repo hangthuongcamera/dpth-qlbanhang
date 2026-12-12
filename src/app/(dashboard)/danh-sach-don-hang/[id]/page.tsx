@@ -84,13 +84,13 @@ export default async function DonHangChiTietPage({ params }: Props) {
   });
 
   return <div className="app-page">
-    <div className="mx-auto w-full max-w-6xl space-y-4">
+    <div className="w-full max-w-6xl space-y-4">
     <OrderNotificationToast />
     <div className="app-detail-header">
       <div>
         <div className="flex items-center gap-2.5">
           <h1 className="text-xl font-semibold text-slate-900">Đơn hàng {order.ma_don_hang}</h1>
-          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge.badgeClass}`}>
+          <span className={`app-badge ${statusBadge.badgeClass}`}>
             {statusBadge.label}
           </span>
         </div>
@@ -116,13 +116,13 @@ export default async function DonHangChiTietPage({ params }: Props) {
     <section className="grid grid-cols-2 gap-4 rounded-xl border bg-white p-4 lg:grid-cols-6">
       <div>
         <p className="text-xs text-slate-500">Loại đơn</p>
-        <span className={`mt-1 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${typeBadge.badgeClass}`}>
+        <span className={`mt-1 app-badge ${typeBadge.badgeClass}`}>
           {typeBadge.label}
         </span>
       </div>
       <div>
         <p className="text-xs text-slate-500">Trạng thái đơn</p>
-        <span className={`mt-1 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge.badgeClass}`}>
+        <span className={`mt-1 app-badge ${statusBadge.badgeClass}`}>
           {statusBadge.label}
         </span>
       </div>

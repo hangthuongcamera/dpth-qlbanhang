@@ -171,7 +171,7 @@ export function CustomerForm({
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="mx-auto w-full max-w-5xl min-w-0 space-y-4 md:space-y-6">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="w-full max-w-5xl min-w-0 space-y-4 md:space-y-6">
       <section className="rounded-xl border border-slate-200 bg-white">
         {mode === "edit" && (
           <div className="border-b border-slate-200 px-4 py-4">

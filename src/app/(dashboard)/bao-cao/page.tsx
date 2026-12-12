@@ -190,7 +190,7 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
   const periodLabel = (key: string) => grouping === "month" ? key.slice(5) + "/" + key.slice(0, 4) : displayDate(key);
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-4 md:space-y-6 app-page">
+    <div className="app-page"><div className="w-full max-w-7xl space-y-4 md:space-y-6">
       {/* Thanh chuyển đổi Tab Báo cáo */}
       <div className="grid grid-cols-2 gap-2 border-b border-slate-200 pb-3 md:flex md:items-center" role="tablist" aria-label="Loại báo cáo">
         <Link
@@ -361,7 +361,7 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
                   <TrendingUp className="h-4 w-4 text-primary" />
                   Lợi nhuận gộp
                 </div>
-                <span className="max-w-full break-words rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                <span className="app-badge max-w-full whitespace-normal break-words bg-emerald-50 text-emerald-700">
                   Biên LN: {totalMargin.toFixed(1)}%
                 </span>
               </div>
@@ -497,7 +497,7 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
           </div>
         </section>
       )}
-    </main>
+    </div></div>
   );
 }
 

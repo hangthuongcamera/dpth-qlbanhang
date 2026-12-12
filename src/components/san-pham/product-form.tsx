@@ -7,6 +7,7 @@ import { Plus, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { luuSanPham } from "@/lib/supabase/san-pham-actions";
 import { taoLoaiSanPham } from "@/lib/supabase/loai-san-pham-actions";
@@ -228,7 +229,7 @@ export function ProductForm({ categories, product, initialProductCode }: Product
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto w-full max-w-5xl space-y-4 md:space-y-5">
+    <form onSubmit={handleSubmit} className="w-full max-w-5xl space-y-4 md:space-y-5">
       {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <section className="rounded-xl border border-slate-200 bg-white">
@@ -257,7 +258,7 @@ export function ProductForm({ categories, product, initialProductCode }: Product
           <div className="space-y-4 md:col-span-2">
             <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 p-3">
               <div><p className="text-sm font-medium text-slate-800">Sản phẩm có thuộc tính</p><p className="mt-0.5 text-xs text-slate-500">Bật nếu sản phẩm có nhiều biến thể như màu sắc hoặc kích cỡ.</p></div>
-              <button type="button" role="switch" aria-checked={hasAttributes} aria-label="Sản phẩm có thuộc tính" onClick={() => { if (!hasAttributes && attributes.length === 0) setAttributes([{ key: `${Date.now()}-0`, name: "", values: [], draftValue: "" }]); setHasAttributes(!hasAttributes); }} className="inline-flex h-10 min-w-11 shrink-0 items-center justify-center rounded-full"><span className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${hasAttributes ? "bg-primary" : "bg-slate-300"}`}><span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${hasAttributes ? "translate-x-5" : "translate-x-0.5"}`} /></span></button>
+              <Switch label="Sản phẩm có thuộc tính" checked={hasAttributes} onCheckedChange={(next) => { if (next && attributes.length === 0) setAttributes([{ key: `${Date.now()}-0`, name: "", values: [], draftValue: "" }]); setHasAttributes(next); }} />
             </div>
             {!hasAttributes && <div className="grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 md:grid-cols-2"><div className="md:col-span-2"><h3 className="text-sm font-semibold text-slate-800">Sản phẩm đơn</h3><p className="mt-1 text-xs text-slate-500">Không có thuộc tính; nhập giá trực tiếp cho sản phẩm.</p></div><div className="space-y-2"><Label htmlFor="gia_nhap_san_pham">Giá nhập *</Label><Input id="gia_nhap_san_pham" type="text" inputMode="numeric" value={formatNumber(values.gia_nhap)} onChange={(e) => updateProduct("gia_nhap", parseCurrencyInput(e.target.value))} required /></div><div className="space-y-2"><Label htmlFor="gia_ban_san_pham">Giá bán *</Label><Input id="gia_ban_san_pham" type="text" inputMode="numeric" value={formatNumber(values.gia_ban)} onChange={(e) => updateProduct("gia_ban", parseCurrencyInput(e.target.value))} required /></div></div>}
 

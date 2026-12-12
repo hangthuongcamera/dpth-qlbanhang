@@ -175,7 +175,7 @@ export function CategoryManager({
 
   return (
     <div className="min-w-0 app-page">
-      <div className="mx-auto w-full max-w-6xl min-w-0 space-y-4">
+      <div className="w-full max-w-[1400px] min-w-0 space-y-4">
       {notification && (
         <div
           role={notification.type === "success" ? "status" : "alert"}
@@ -219,7 +219,7 @@ export function CategoryManager({
                 <p className="break-words font-semibold text-slate-900">{category.ten_loai}</p>
                 <p className="mt-1 text-sm text-slate-500">Mã danh mục: {category.ma_loai}</p>
               </div>
-              <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${category.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+              <span className={`shrink-0 app-badge ${category.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                 {category.trang_thai ? "Đang hoạt động" : "Ngừng hoạt động"}
               </span>
             </div>
@@ -253,7 +253,7 @@ export function CategoryManager({
                 <td className="px-4 py-3 font-medium text-slate-900">{category.ma_loai}</td>
                 <td className="px-4 py-3 text-slate-700">{category.ten_loai}</td>
                 <td className="px-4 py-3">
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${category.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                  <span className={`app-badge ${category.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                     {category.trang_thai ? "Đang hoạt động" : "Ngừng hoạt động"}
                   </span>
                 </td>

@@ -22,7 +22,7 @@ export default async function ChiTietBienThePage({ params }: PageProps) {
   if (!variant) notFound();
 
   return <div className="app-page">
-    <div className="mx-auto w-full max-w-4xl space-y-4 md:space-y-5">
+    <div className="w-full max-w-4xl space-y-4 md:space-y-5">
       <header className="app-detail-header">
         <div><p className="text-sm text-slate-500"><Link href={`/danh-sach-san-pham/${product.id}`} className="hover:text-primary hover:underline">{product.ten_san_pham}</Link> · {product.ma_san_pham}</p><h1 className="mt-1 text-xl font-semibold text-slate-900">Chi tiết biến thể</h1></div>
         <div className="flex flex-wrap gap-2"><Link href={`/danh-sach-san-pham/${product.id}`} className={buttonVariants({ variant: "outline" })}>Quay lại</Link><Link href={`/danh-sach-san-pham/${product.id}/chinh-sua#bien-the-${variant.id}`} className={buttonVariants()}>Sửa biến thể</Link></div>

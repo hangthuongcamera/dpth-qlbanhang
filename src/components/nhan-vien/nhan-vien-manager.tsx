@@ -81,7 +81,7 @@ export function NhanVienManager({ danhSach: initialDanhSach, currentUserId }: Pr
   const hasHistory = (nv: NhanVienRecord | null) => (nv?.don_hang_count ?? 0) > 0 || (nv?.phieu_thu_count ?? 0) > 0;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4 md:space-y-6">
+    <div className="w-full max-w-[1400px] space-y-4 md:space-y-6">
       <div className="app-list-actions">
         <Button onClick={openThem} className="shrink-0 gap-2"><Plus className="h-4 w-4" />Thêm nhân viên</Button>
       </div>
@@ -94,9 +94,9 @@ export function NhanVienManager({ danhSach: initialDanhSach, currentUserId }: Pr
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-slate-900">{nv.ho_ten}</span>
-                  <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${isOwnerAccount ? "border-red-200 bg-red-50 text-primary" : "bg-slate-100 text-slate-700"}`}>{isOwnerAccount ? "Quản trị viên" : "Nhân viên"}</span>
-                  {isMe && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">(Bạn)</span>}
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${nv.trang_thai === "active" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{nv.trang_thai === "active" ? "Đang hoạt động" : "Đã vô hiệu hóa"}</span>
+                  <span className={`app-badge ${isOwnerAccount ? "border-red-200 bg-red-50 text-primary" : "bg-slate-100 text-slate-700"}`}>{isOwnerAccount ? "Quản trị viên" : "Nhân viên"}</span>
+                  {isMe && <span className="app-badge bg-slate-100 font-normal text-slate-500">(Bạn)</span>}
+                  <span className={`app-badge ${nv.trang_thai === "active" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{nv.trang_thai === "active" ? "Đang hoạt động" : "Đã vô hiệu hóa"}</span>
                 </div>
                 <div className="mt-1 space-y-0.5 text-xs text-slate-500 md:mt-0.5 md:space-y-0">
                   <p className="break-all md:inline">Tên đăng nhập: <span className="font-medium text-slate-700">{nv.ten_dang_nhap}</span>{nv.email ? ` · ${nv.email}` : " · Không có email"}</p>

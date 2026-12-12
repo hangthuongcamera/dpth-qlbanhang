@@ -5,7 +5,7 @@ export default async function DatHangPage() {
   const { customers, products, groups, prices } = await getDuLieuTaoDonHang();
   return (
     <div className="app-page">
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="w-full max-w-6xl">
         <OrderCreateForm
           customers={customers}
           products={products}

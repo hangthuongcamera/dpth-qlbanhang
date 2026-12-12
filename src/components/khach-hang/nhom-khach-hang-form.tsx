@@ -73,7 +73,7 @@ export function NhomKhachHangForm({
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto w-full max-w-5xl min-w-0 space-y-4 md:space-y-6">
+    <form onSubmit={submit} className="w-full max-w-5xl min-w-0 space-y-4 md:space-y-6">
       <section className="space-y-4 rounded-xl border bg-white p-4">
         <div className="space-y-2"><Label htmlFor="ten-nhom">Tên nhóm khách hàng <span className="text-red-600">*</span></Label><Input id="ten-nhom" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} placeholder="Nhập tên nhóm" required /></div>
         <div className="space-y-4 border-t pt-4">
@@ -143,14 +143,14 @@ export function NhomKhachHangForm({
               <div className="mt-3 space-y-2 border-t border-slate-100 pt-2 text-sm">
                 <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3"><span className="text-slate-500">Số điện thoại</span><span className="break-all text-right">{customer.so_dien_thoai || "—"}</span></div>
                 <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3"><span className="text-slate-500">Email</span><span className="break-all text-right">{customer.email || "—"}</span></div>
-                <div className="flex items-center justify-between gap-3"><span className="text-slate-500">Trạng thái</span><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${customer.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{customer.trang_thai ? "Đang hoạt động" : "Ngừng hoạt động"}</span></div>
+                <div className="flex items-center justify-between gap-3"><span className="text-slate-500">Trạng thái</span><span className={`app-badge ${customer.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{customer.trang_thai ? "Đang hoạt động" : "Ngừng hoạt động"}</span></div>
               </div>
             </article>)}
           </div>
           <div className="hidden overflow-x-auto rounded-lg border md:block">
             <table className="app-data-table w-full min-w-[640px] lg:min-w-0 text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold text-slate-600"><tr><th className="px-4 py-3">Mã khách hàng</th><th className="px-4 py-3">Tên khách hàng</th><th className="px-4 py-3">Số điện thoại</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Trạng thái</th><th className="px-4 py-3 text-right">Thao tác</th></tr></thead>
-              <tbody className="divide-y divide-slate-100">{selectedCustomers.map((customer) => <tr key={customer.id}><td className="px-4 py-3 font-medium text-slate-700">{customer.ma_khach_hang}</td><td className="px-4 py-3">{customer.ten_khach_hang}</td><td className="px-4 py-3">{customer.so_dien_thoai || "—"}</td><td className="px-4 py-3">{customer.email || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${customer.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{customer.trang_thai ? "Đang hoạt động" : "Ngừng hoạt động"}</span></td><td className="px-4 py-3 text-right"><Button type="button" size="icon-sm" variant="outline" aria-label={`Bỏ khách hàng ${customer.ten_khach_hang} khỏi nhóm`} title="Bỏ khỏi nhóm" disabled={busy} className="border-red-200 text-red-700 hover:bg-red-50" onClick={() => toggleCustomer(customer.id)}><Trash2 className="h-4 w-4" /></Button></td></tr>)}{selectedCustomers.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-500">Chưa có khách hàng trong nhóm.</td></tr>}</tbody>
+              <tbody className="divide-y divide-slate-100">{selectedCustomers.map((customer) => <tr key={customer.id}><td className="px-4 py-3 font-medium text-slate-700">{customer.ma_khach_hang}</td><td className="px-4 py-3">{customer.ten_khach_hang}</td><td className="px-4 py-3">{customer.so_dien_thoai || "—"}</td><td className="px-4 py-3">{customer.email || "—"}</td><td className="px-4 py-3"><span className={`app-badge ${customer.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{customer.trang_thai ? "Đang hoạt động" : "Ngừng hoạt động"}</span></td><td className="px-4 py-3 text-right"><Button type="button" size="icon-sm" variant="outline" aria-label={`Bỏ khách hàng ${customer.ten_khach_hang} khỏi nhóm`} title="Bỏ khỏi nhóm" disabled={busy} className="border-red-200 text-red-700 hover:bg-red-50" onClick={() => toggleCustomer(customer.id)}><Trash2 className="h-4 w-4" /></Button></td></tr>)}{selectedCustomers.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-500">Chưa có khách hàng trong nhóm.</td></tr>}</tbody>
             </table>
           </div>
         </div>

@@ -105,7 +105,7 @@ export default async function DashboardPage() {
   const width = 700, height = 220, bar = 48, gap = (width - days.length * bar) / (days.length + 1);
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-4 md:space-y-6 app-page">
+    <div className="app-page"><div className="w-full max-w-7xl space-y-4 md:space-y-6">
       <LoginSuccessToast />
       <section aria-label="Chỉ số kinh doanh" className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {cards.map(({ label, value, Icon, style }) => <article key={label} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div className="flex justify-between gap-3"><div className="text-sm font-medium text-slate-500">{label}</div><span className={"rounded-lg p-2 " + style}><Icon aria-hidden="true" className="h-5 w-5" /></span></div><div className="mt-4 text-2xl font-semibold text-slate-900">{value}</div></article>)}
@@ -159,7 +159,7 @@ export default async function DashboardPage() {
           </li>)}</ul>}
         </article>
       </section>
-    </main>
+    </div></div>
   );
 }
 
