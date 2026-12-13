@@ -74,6 +74,7 @@ interface OrderTableProps {
   paymentStatus: string;
   fromDate: string;
   toDate: string;
+  canDelete: boolean;
 }
 
 export function OrderTable({
@@ -88,6 +89,7 @@ export function OrderTable({
   paymentStatus,
   fromDate,
   toDate,
+  canDelete,
 }: OrderTableProps) {
   const router = useRouter();
 
@@ -474,14 +476,14 @@ export function OrderTable({
                           <Eye className="h-4 w-4" />
                         </Link>
 
-                        <button
+                        {canDelete && <button
                           type="button"
                           onClick={() => openDeleteModal(order)}
                           className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
                           title="Xóa đơn hàng"
                         >
                           <Trash2 className="h-4 w-4" />
-                        </button>
+                        </button>}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -564,7 +566,7 @@ export function OrderTable({
                 </div>
 
                 {/* Nút hành động trên mobile */}
-                <div className="grid grid-cols-2 gap-2 pt-1">
+                <div className={`grid gap-2 pt-1 ${canDelete ? "grid-cols-2" : "grid-cols-1"}`}>
                   <Link
                     href={`/danh-sach-don-hang/${order.id}`}
                     className={buttonVariants({ variant: "outline", className: "h-10 w-full" })}
@@ -573,7 +575,7 @@ export function OrderTable({
                     Xem chi tiết
                   </Link>
 
-                  <Button
+                  {canDelete && <Button
                     type="button"
                     variant="outline"
                     onClick={() => openDeleteModal(order)}
@@ -581,7 +583,7 @@ export function OrderTable({
                   >
                     <Trash2 className="h-4 w-4" />
                     Xóa
-                  </Button>
+                  </Button>}
                 </div>
               </div>
             );

@@ -48,9 +48,10 @@ function statusClass(status: string) {
   return status === "da_xac_nhan" ? "bg-emerald-50 text-emerald-700" : status === "da_huy" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700";
 }
 
-export function PhieuThuManager({ receipts, customers, orders, totalCount, page: initialPage, initialSearch, initialFromDate, initialToDate, initialStatus, initialMethod }: {
+export function PhieuThuManager({ receipts, customers, orders, totalCount, page: initialPage, initialSearch, initialFromDate, initialToDate, initialStatus, initialMethod, canCancel }: {
   receipts: Receipt[]; customers: ReceiptCustomer[]; orders: ReceiptOrder[]; totalCount: number; page: number;
   initialSearch: string; initialFromDate: string; initialToDate: string; initialStatus: string; initialMethod: string;
+  canCancel: boolean;
 }) {
   const router = useRouter();
   const [search, setSearch] = useState(initialSearch);
@@ -342,7 +343,7 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
                     <Trash2 className="h-4 w-4" />Xóa
                   </Button>
                 )}
-                {receipt.trang_thai === "da_xac_nhan" && (
+                {canCancel && receipt.trang_thai === "da_xac_nhan" && (
                   <Button type="button" size="md" variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setCancelReceipt(receipt)}>
                     <RotateCcw className="h-4 w-4" />Hủy
                   </Button>
@@ -370,7 +371,7 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
               <Button type="button" size="icon-sm" variant="outline" aria-label="Xem phiếu thu" title="Xem phiếu thu" onClick={() => setViewReceipt(receipt)}><Eye className="h-4 w-4" /></Button>
               {receipt.trang_thai === "nhap" && <Button type="button" size="icon-sm" variant="outline" aria-label="Sửa phiếu nháp" title="Sửa phiếu nháp" onClick={() => setFormReceipt(receipt)}><Pencil className="h-4 w-4" /></Button>}
               {receipt.trang_thai === "nhap" && <Button type="button" size="icon-sm" variant="outline" aria-label="Xóa phiếu nháp" title="Xóa phiếu nháp" disabled={working} onClick={() => setDeleteTarget(receipt)}><Trash2 className="h-4 w-4 text-red-600" /></Button>}
-              {receipt.trang_thai === "da_xac_nhan" && <Button type="button" size="icon-sm" variant="outline" aria-label="Hủy phiếu thu" title="Hủy phiếu thu" onClick={() => setCancelReceipt(receipt)}><RotateCcw className="h-4 w-4 text-red-600" /></Button>}
+              {canCancel && receipt.trang_thai === "da_xac_nhan" && <Button type="button" size="icon-sm" variant="outline" aria-label="Hủy phiếu thu" title="Hủy phiếu thu" onClick={() => setCancelReceipt(receipt)}><RotateCcw className="h-4 w-4 text-red-600" /></Button>}
             </div></td>
           </tr>;
         })}{receipts.length === 0 && <tr><td colSpan={8} className="px-4 py-12 text-center text-slate-500">Không có phiếu thu phù hợp.</td></tr>}</tbody>

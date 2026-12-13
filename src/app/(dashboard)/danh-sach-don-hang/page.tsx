@@ -173,6 +173,7 @@ export default async function DanhSachDonHangPage({ searchParams }: PageProps) {
         paymentStatus={paymentStatus}
         fromDate={fromDate}
         toDate={toDate}
+        canDelete={userProfile?.vai_tro === "owner" && userProfile?.trang_thai === "active"}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "./server";
+import { isOwner } from "./user-profile";
 import { formatCurrency } from "@/types/don-hang";
 
 export type ChiTietDonHangInput = {
@@ -203,6 +204,7 @@ export async function capNhatTrangThaiDonHang(input: {
 }
 
 export async function xoaDonHang(id: string) {
+  if (!(await isOwner())) throw new Error("Chỉ chủ cửa hàng được xóa đơn hàng. Nhân viên hãy chuyển đơn sang \"Đã hủy\".");
   if (!id?.trim()) throw new Error("Mã đơn hàng không hợp lệ.");
   const supabase = await createClient();
 

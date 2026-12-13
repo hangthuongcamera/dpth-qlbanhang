@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "./server";
+import { isOwner } from "./user-profile";
 
 export type PhanBoPhieuThuInput = {
   don_hang_id: string;
@@ -87,6 +88,7 @@ export async function xacNhanPhieuThu(id: string) {
 }
 
 export async function huyPhieuThu(id: string, lyDo: string) {
+  if (!(await isOwner())) throw new Error("Chỉ chủ cửa hàng được hủy phiếu thu đã xác nhận.");
   if (!id || !lyDo.trim()) throw new Error("Vui lòng nhập lý do hủy phiếu.");
   const supabase = await createClient();
   const { error } = await supabase.rpc("huy_phieu_thu", {

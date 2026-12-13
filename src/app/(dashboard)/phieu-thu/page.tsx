@@ -1,5 +1,6 @@
 import { PhieuThuManager, type Receipt, type ReceiptAllocation, type ReceiptCustomer, type ReceiptOrder } from "@/components/phieu-thu/phieu-thu-manager";
 import { createClient } from "@/lib/supabase/server";
+import { isOwner } from "@/lib/supabase/user-profile";
 import { normalizeVietnameseSearch } from "@/lib/search/normalize-vietnamese";
 import { redirect } from "next/navigation";
 
@@ -84,5 +85,5 @@ export default async function PhieuThuPage({ searchParams }: PageProps) {
     customer: customerMap.get(receipt.khach_hang_id) ?? (receipt.ma_khach_hang ? { ma_khach_hang: receipt.ma_khach_hang, ten_khach_hang: receipt.ten_khach_hang ?? "" } : undefined),
     allocations: allocationsByReceipt.get(receipt.id) ?? [],
   }));
-  return <PhieuThuManager receipts={receipts} customers={customers} orders={orders} totalCount={totalCount} page={page} initialSearch={search} initialFromDate={fromDate} initialToDate={toDate} initialStatus={status} initialMethod={method} />;
+  return <PhieuThuManager receipts={receipts} customers={customers} orders={orders} totalCount={totalCount} page={page} initialSearch={search} initialFromDate={fromDate} initialToDate={toDate} initialStatus={status} initialMethod={method} canCancel={await isOwner()} />;
 }
