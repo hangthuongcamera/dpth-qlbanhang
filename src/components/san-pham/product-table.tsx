@@ -22,6 +22,7 @@ type ProductTableProps = {
   totalPages: number;
   totalCount: number;
   pageSize: number;
+  canManage: boolean;
 };
 
 type Notification = { type: "success" | "error"; message: string } | null;
@@ -36,6 +37,7 @@ export function ProductTable({
   totalPages,
   totalCount,
   pageSize,
+  canManage,
 }: ProductTableProps) {
   const router = useRouter();
   const [notification, setNotification] = useState<Notification>(null);
@@ -156,9 +158,9 @@ const activeCount = products.filter((product) => product.trang_thai).length;
             </select>
           </label>
         </div>
-        <Button onClick={() => router.push("/danh-sach-san-pham/them")} className="h-10 shrink-0 md:col-span-2 md:justify-self-end lg:col-span-1">
+        {canManage && <Button onClick={() => router.push("/danh-sach-san-pham/them")} className="h-10 shrink-0 md:col-span-2 md:justify-self-end lg:col-span-1">
           <Plus className="mr-2 h-4 w-4" /> Thêm sản phẩm
-        </Button>
+        </Button>}
       </div>
 
       <div className="space-y-3 md:hidden">

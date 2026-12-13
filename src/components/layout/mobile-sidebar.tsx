@@ -146,7 +146,7 @@ export function MobileSidebar({
                     </button>
                     {openMenu === item.title && (
                       <div className="ml-8 mt-1 space-y-1 border-l border-slate-200 pl-3">
-                        {item.children.map((child) => {
+                        {item.children.filter((child) => vaiTro === "owner" || child.href !== "/bang-gia-nhom").map((child) => {
                           const childActive = pathname === child.href || pathname.startsWith(`${child.href}/`);
                           return (
                           <Link key={child.href} href={child.href} onClick={handleNavigate} className={`flex min-h-10 items-center rounded-md px-3 py-2 text-sm transition ${childActive ? "bg-primary/10 font-medium text-primary" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"}`}>

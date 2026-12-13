@@ -1,9 +1,13 @@
 "use server";
 
 import { createClient } from "./server";
+import { isOwner } from "./user-profile";
 import { sanPhamSchema } from "@/lib/validations/san-pham";
 
+const CHI_CHU_SHOP = "Chỉ chủ cửa hàng được thêm, sửa sản phẩm và giá.";
+
 export async function luuSanPham(id: string | null, data: unknown) {
+  if (!(await isOwner())) throw new Error(CHI_CHU_SHOP);
   const parsed = sanPhamSchema.safeParse(data);
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message ?? "Thông tin sản phẩm không hợp lệ.");
@@ -51,6 +55,7 @@ export async function luuSanPham(id: string | null, data: unknown) {
 }
 
 export async function capNhatGiaBanMacDinh(input: { sanPhamId: string; bienTheId: string | null; donGia: number }) {
+  if (!(await isOwner())) throw new Error(CHI_CHU_SHOP);
   if (!input.sanPhamId?.trim()) throw new Error("Mã sản phẩm không hợp lệ.");
   if (!Number.isSafeInteger(input.donGia) || input.donGia < 0) {
     throw new Error("Giá bán phải là số nguyên VND không âm.");
@@ -91,6 +96,7 @@ export async function capNhatGiaBanMacDinh(input: { sanPhamId: string; bienTheId
 }
 
 export async function xoaSanPham(id: string) {
+  if (!(await isOwner())) throw new Error("Chỉ chủ cửa hàng được xóa sản phẩm.");
   if (!id?.trim()) throw new Error("Mã sản phẩm không hợp lệ.");
 
   const supabase = await createClient();

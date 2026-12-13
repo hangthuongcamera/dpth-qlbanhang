@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { ProductForm } from "@/components/san-pham/product-form";
 import { buttonVariants } from "@/components/ui/button";
 import { getLoaiSanPham, getSanPhamById } from "@/lib/supabase/san-pham-server";
+import { isOwner } from "@/lib/supabase/user-profile";
 
 type PageProps = { params: Promise<{ id: string }> };
 
 export default async function ChinhSuaSanPhamPage({ params }: PageProps) {
   const { id } = await params;
+  if (!(await isOwner())) redirect(`/danh-sach-san-pham/${id}`);
   let product;
   try {
     product = await getSanPhamById(id);

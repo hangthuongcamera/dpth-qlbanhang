@@ -29,7 +29,7 @@ export default async function ChiTietSanPhamPage({ params }: PageProps) {
         <div className="flex w-full flex-wrap gap-2 md:w-auto [&>a]:flex-1 [&>button]:flex-1 md:[&>a]:flex-none md:[&>button]:flex-none">
           <Link href="/danh-sach-san-pham" className={buttonVariants({ variant: "outline" })}>Quay lại</Link>
           {!isStaff && <DeleteProductButton productId={product.id} productName={product.ten_san_pham} productCode={product.ma_san_pham} variantCount={variants.length} />}
-          <Link href={`/danh-sach-san-pham/${product.id}/chinh-sua`} className={buttonVariants()}>Sửa sản phẩm</Link>
+          {!isStaff && <Link href={`/danh-sach-san-pham/${product.id}/chinh-sua`} className={buttonVariants()}>Sửa sản phẩm</Link>}
         </div>
       </header>
 

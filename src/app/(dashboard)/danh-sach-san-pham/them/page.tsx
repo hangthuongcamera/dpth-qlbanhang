@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { ProductForm } from "@/components/san-pham/product-form";
 import { buttonVariants } from "@/components/ui/button";
 import { getLoaiSanPham, getMaSanPhamTiepTheo } from "@/lib/supabase/san-pham-server";
+import { isOwner } from "@/lib/supabase/user-profile";
 
 export default async function ThemSanPhamPage() {
+  if (!(await isOwner())) redirect("/danh-sach-san-pham");
   const [categories, productCode] = await Promise.all([getLoaiSanPham(), getMaSanPhamTiepTheo()]);
   return (
     <div className="app-page">

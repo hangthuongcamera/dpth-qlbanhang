@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ProductTable } from "@/components/san-pham/product-table";
 import { createClient } from "@/lib/supabase/server";
 import { getLoaiSanPham } from "@/lib/supabase/san-pham-server";
+import { isOwner } from "@/lib/supabase/user-profile";
 import type { BienTheSanPham, LoaiSanPham, SanPham } from "@/types/san-pham";
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -26,7 +27,7 @@ export default async function SanPhamPage({ searchParams }: PageProps) {
   const statusValue = read("status");
   const status = statusValue === "active" || statusValue === "inactive" ? statusValue : "all";
   const categoryId = read("category") ?? "";
-  const categories = await getLoaiSanPham(true);
+  const [categories, canManage] = await Promise.all([getLoaiSanPham(true), isOwner()]);
   const supabase = await createClient();
 
   let query = supabase
@@ -69,8 +70,13 @@ export default async function SanPhamPage({ searchParams }: PageProps) {
   }
   const byProduct = new Map<string, BienTheSanPham[]>();
   variants.forEach((variant) => byProduct.set(variant.san_pham_id, [...(byProduct.get(variant.san_pham_id) ?? []), variant]));
-  const products = rows.map((product) => ({ ...product, bien_the_san_pham: byProduct.get(product.id) ?? [] }));
+  // Nhân viên không được thấy giá nhập: xóa giá nhập trước khi gửi xuống trình duyệt.
+  const products = rows.map((product) => {
+    const productVariants = byProduct.get(product.id) ?? [];
+    if (canManage) return { ...product, bien_the_san_pham: productVariants };
+    return { ...product, gia_nhap: 0, bien_the_san_pham: productVariants.map((variant) => ({ ...variant, gia_nhap: 0 })) };
+  });
 
-  return <div className="app-page"><ProductTable products={products} categories={categories as LoaiSanPham[]} search={search} status={status} categoryId={categoryId} currentPage={currentPage} totalPages={totalPages} totalCount={totalCount} pageSize={pageSize} /></div>;
+  return <div className="app-page"><ProductTable products={products} categories={categories as LoaiSanPham[]} search={search} status={status} categoryId={categoryId} currentPage={currentPage} totalPages={totalPages} totalCount={totalCount} pageSize={pageSize} canManage={canManage} /></div>;
 }
 

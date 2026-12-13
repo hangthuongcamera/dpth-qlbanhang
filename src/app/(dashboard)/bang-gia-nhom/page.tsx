@@ -1,11 +1,14 @@
 import { BangGiaNhomManager, type GiaNhomProduct, type GiaNhomRow } from "@/components/khach-hang/bang-gia-nhom-manager";
 import { getNhomKhachHang } from "@/lib/supabase/nhom-khach-hang-actions";
 import { createClient } from "@/lib/supabase/server";
+import { isOwner } from "@/lib/supabase/user-profile";
+import { redirect } from "next/navigation";
 import type { BienTheSanPham, SanPham } from "@/types/san-pham";
 
 type Props = { searchParams: Promise<{ nhom?: string }> };
 
 export default async function BangGiaNhomPage({ searchParams }: Props) {
+  if (!(await isOwner())) redirect("/dashboard");
   const [{ nhom: selectedGroupId = "" }, groups, supabase] = await Promise.all([searchParams, getNhomKhachHang(true), createClient()]);
   const [{ data: productData, error: productError }, { data: variantData, error: variantError }] = await Promise.all([
     supabase.from("san_pham").select("id, ma_san_pham, ten_san_pham, gia_ban, trang_thai").eq("trang_thai", true).order("ten_san_pham"),

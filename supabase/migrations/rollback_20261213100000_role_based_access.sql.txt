@@ -1,0 +1,28 @@
+-- KHÔI PHỤC KHẨN CẤP cho 20261213100000_role_based_access.sql (chỉ chạy khi app bị chặn sai quyền).
+-- Đưa RLS về trạng thái trước ngày 13/12/2026 (mọi tài khoản đăng nhập toàn quyền). Các kiểm tra trong RPC
+-- vẫn còn nhưng chỉ chặn tài khoản không có hồ sơ hoạt động.
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT tablename, policyname, cmd FROM pg_policies WHERE schemaname='public'
+    AND tablename IN ('khach_hang','nhom_khach_hang','gia_nhom_khach_hang','loai_san_pham','san_pham','bien_the_san_pham','phieu_thu','phieu_thu_phan_bo','giao_dich_cong_no')
+  LOOP
+    IF r.cmd = 'INSERT' THEN EXECUTE format('ALTER POLICY %I ON public.%I WITH CHECK (true)', r.policyname, r.tablename);
+    ELSIF r.cmd IN ('SELECT','DELETE') THEN EXECUTE format('ALTER POLICY %I ON public.%I USING (true)', r.policyname, r.tablename);
+    ELSE EXECUTE format('ALTER POLICY %I ON public.%I USING (true) WITH CHECK (true)', r.policyname, r.tablename);
+    END IF;
+  END LOOP;
+END $$;
+DROP POLICY IF EXISTS "cai_dat_select_hoat_dong" ON public.cai_dat_cua_hang;
+DROP POLICY IF EXISTS "cai_dat_insert_chu_shop" ON public.cai_dat_cua_hang;
+DROP POLICY IF EXISTS "cai_dat_update_chu_shop" ON public.cai_dat_cua_hang;
+DROP POLICY IF EXISTS "cai_dat_delete_chu_shop" ON public.cai_dat_cua_hang;
+CREATE POLICY "authenticated_manage_cai_dat_cua_hang" ON public.cai_dat_cua_hang FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "don_hang_select_theo_vai_tro" ON public.don_hang;
+DROP POLICY IF EXISTS "don_hang_insert_hoat_dong" ON public.don_hang;
+DROP POLICY IF EXISTS "don_hang_update_theo_vai_tro" ON public.don_hang;
+DROP POLICY IF EXISTS "don_hang_delete_chu_shop" ON public.don_hang;
+CREATE POLICY "authenticated_manage_don_hang" ON public.don_hang FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "don_hang_chi_tiet_theo_don" ON public.don_hang_chi_tiet;
+CREATE POLICY "authenticated_manage_don_hang_chi_tiet" ON public.don_hang_chi_tiet FOR ALL TO authenticated USING (true) WITH CHECK (true);
+NOTIFY pgrst, 'reload schema';

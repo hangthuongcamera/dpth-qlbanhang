@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "./server";
+import { isOwner } from "./user-profile";
 
 export type NhomKhachHang = {
   id: string;
@@ -181,6 +182,7 @@ export async function luuGiaNhomKhachHang(input: {
   bienTheId: string | null;
   donGia: number | null;
 }) {
+  if (!(await isOwner())) throw new Error("Chỉ chủ cửa hàng được sửa bảng giá nhóm.");
   if (input.donGia !== null && (!Number.isSafeInteger(input.donGia) || input.donGia < 0)) {
     throw new Error("Giá nhóm phải là số không âm.");
   }
