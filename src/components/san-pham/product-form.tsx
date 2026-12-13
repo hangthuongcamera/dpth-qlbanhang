@@ -54,6 +54,7 @@ function getInitialData(product?: SanPham, initialProductCode = ""): { values: S
       don_vi_tinh: product?.don_vi_tinh ?? "cái",
       mo_ta: product?.mo_ta ?? "",
       trang_thai: product?.trang_thai ?? true,
+      quan_ly_ton_kho: product?.quan_ly_ton_kho ?? false,
       gia_ban: Number(product?.gia_ban ?? 0),
       gia_nhap: Number(product?.gia_nhap ?? 0),
       bien_the: attributeValues.size ? variants : [],
@@ -255,6 +256,10 @@ export function ProductForm({ categories, product, initialProductCode }: Product
           <div className="space-y-2 md:col-span-2"><Label htmlFor="mo_ta">Mô tả</Label><Textarea id="mo_ta" value={values.mo_ta ?? ""} onChange={(e) => updateProduct("mo_ta", e.target.value)} rows={3} maxLength={2000} /></div>
           <label className="flex items-center gap-2 text-sm text-slate-700 md:col-span-2"><input type="checkbox" checked={values.trang_thai} onChange={(e) => updateProduct("trang_thai", e.target.checked)} className="h-4 w-4 accent-primary" />Đang kinh doanh</label>
 
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 p-3 md:col-span-2">
+            <div><p className="text-sm font-medium text-slate-800">Quản lý tồn kho</p><p className="mt-0.5 text-xs text-slate-500">Bật cho hàng may sẵn: bán hàng sẽ trừ tồn, nhập hàng sẽ cộng tồn. Tắt cho hàng may theo đơn.</p></div>
+            <Switch label="Quản lý tồn kho" checked={values.quan_ly_ton_kho} onCheckedChange={(next) => updateProduct("quan_ly_ton_kho", next)} />
+          </div>
           <div className="space-y-4 md:col-span-2">
             <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 p-3">
               <div><p className="text-sm font-medium text-slate-800">Sản phẩm có thuộc tính</p><p className="mt-0.5 text-xs text-slate-500">Bật nếu sản phẩm có nhiều biến thể như màu sắc hoặc kích cỡ.</p></div>

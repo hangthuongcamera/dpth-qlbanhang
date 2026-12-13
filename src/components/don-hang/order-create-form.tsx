@@ -14,11 +14,19 @@ import { notifyOrder, OrderNotificationToast, setPendingOrderNotification } from
 import { formatCurrency, formatNumber, parseCurrencyInput } from "@/types/don-hang";
 
 type Customer = { id: string; ma_khach_hang: string; ten_khach_hang: string; so_dien_thoai?: string | null; dia_chi?: string | null; nhom_khach_hang_id: string | null; la_khach_le: boolean };
-type Variant = { id: string; ma_sku: string; thuoc_tinh: Record<string, string>; gia_ban: number };
-type Product = { id: string; ma_san_pham: string; ten_san_pham: string; don_vi_tinh: string; gia_ban: number; variants: Variant[] };
+type Variant = { id: string; ma_sku: string; thuoc_tinh: Record<string, string>; gia_ban: number; ton_kho?: number };
+type Product = { id: string; ma_san_pham: string; ten_san_pham: string; don_vi_tinh: string; gia_ban: number; quan_ly_ton_kho?: boolean; ton_kho?: number; variants: Variant[] };
 type Group = { id: string; ten_nhom: string; ap_dung_bang_gia: boolean };
 type OrderType = "dat_hang" | "ban_nhanh";
 type Line = { key: string; sanPhamId: string; variantId: string | null; label: string; productName: string; sku: string; detail: string; qty: number; defaultPrice: number; basePrice: number; price: number; manual: boolean };
+
+/** Số tồn của mặt hàng; null nếu sản phẩm không quản lý tồn kho. */
+const stockOf = (product: Product, variant: Variant | null) => product.quan_ly_ton_kho ? Number(variant ? variant.ton_kho ?? 0 : product.ton_kho ?? 0) : null;
+const StockHint = ({ product, variant }: { product: Product; variant: Variant | null }) => {
+  const stock = stockOf(product, variant);
+  if (stock === null) return null;
+  return <span className={stock > 0 ? "text-slate-500" : "font-medium text-red-600"}> · Tồn: {stock.toLocaleString("vi-VN")}</span>;
+};
 
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLocaleLowerCase("vi").trim();
 
@@ -87,6 +95,20 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
     return productChoices.filter(({ product, variant, label }) => normalize(`${product.ma_san_pham} ${product.ten_san_pham} ${variant?.ma_sku ?? ""} ${Object.values(variant?.thuoc_tinh ?? {}).join(" ")} ${label}`).includes(query)).slice(0, 50);
   }, [productSearch, productChoices]);
   const subtotal = useMemo(() => lines.reduce((sum, line) => sum + line.qty * line.price, 0), [lines]);
+  const stockWarnings = useMemo(() => {
+    const totals = new Map<string, { label: string; qty: number; stock: number }>();
+    for (const line of lines) {
+      const product = products.find((item) => item.id === line.sanPhamId);
+      if (!product) continue;
+      const variant = line.variantId ? product.variants.find((item) => item.id === line.variantId) ?? null : null;
+      const stock = stockOf(product, variant);
+      if (stock === null) continue;
+      const key = line.variantId ?? line.sanPhamId;
+      const current = totals.get(key) ?? { label: line.label, qty: 0, stock };
+      totals.set(key, { ...current, qty: current.qty + line.qty });
+    }
+    return [...totals.values()].filter((item) => item.qty > item.stock);
+  }, [lines, products]);
   const total = Math.max(0, subtotal - Number(discount || 0) + Number(shipping || 0));
   const paymentAmount = paymentAmountOverride ?? (orderType === "ban_nhanh" ? total : 0);
   const isWalkIn = Boolean(customer?.la_khach_le);
@@ -317,7 +339,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
       <div className="relative hidden w-[38%] min-w-32 shrink-0 lg:block">
         <SearchInput id={inputId("product-search-input")} ref={productSearchInputRef} value={productSearch} onFocus={() => setProductSearchOpen(true)} onClick={() => setProductSearchOpen(true)} onBlur={() => window.setTimeout(() => setProductSearchOpen(false), 200)} onChange={(event) => { setProductSearch(event.target.value); setProductSearchOpen(true); if (fieldErrors.lines) setFieldErrors((current) => ({ ...current, lines: "" })); }} placeholder="Thêm sản phẩm (F3)" autoComplete="off" aria-label="Tìm mã, SKU hoặc tên sản phẩm" className="text-sm placeholder:text-slate-400" />
         {fieldErrors.lines && <p className="absolute left-0 top-full z-40 mt-1 whitespace-nowrap rounded bg-white px-2 py-1 text-xs text-red-500 shadow">{fieldErrors.lines}</p>}
-        {productSearchOpen && <div className="absolute inset-x-0 top-full z-40 mt-1 max-h-72 min-w-64 overflow-y-auto rounded-lg border bg-white py-1 text-slate-900 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm text-slate-900 hover:bg-slate-50"><span className="block font-medium text-slate-900">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}</span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
+        {productSearchOpen && <div className="absolute inset-x-0 top-full z-40 mt-1 max-h-72 min-w-64 overflow-y-auto rounded-lg border bg-white py-1 text-slate-900 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm text-slate-900 hover:bg-slate-50"><span className="block font-medium text-slate-900">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}<StockHint product={product} variant={variant} /></span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
       </div>
       {posTabsHeader}
     </div>, posHeaderTarget)}
@@ -419,7 +441,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
               hasError={Boolean(fieldErrors.lines)}
             />
             {fieldErrors.lines && <p className="mt-1 text-xs text-red-500">{fieldErrors.lines}</p>}
-            {productSearchOpen && <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"><span className="block font-medium">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}</span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
+            {productSearchOpen && <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"><span className="block font-medium">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}<StockHint product={product} variant={variant} /></span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
           </div>
         </div>
       </div>}
@@ -443,7 +465,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
               autoComplete="off"
               hasError={Boolean(fieldErrors.lines)}
             />
-            {productSearchOpen && <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"><span className="block font-medium">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}</span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
+            {productSearchOpen && <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-white py-1 shadow-lg">{productMatches.map(({ product, variant, label }) => <button type="button" key={variant?.id ?? product.id} onMouseDown={(event) => event.preventDefault()} onClick={() => addLine(product, variant)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50"><span className="block font-medium">{label}</span><span className="text-xs text-slate-500">{formatCurrency(Number(variant?.gia_ban ?? product.gia_ban))} · {product.don_vi_tinh}<StockHint product={product} variant={variant} /></span></button>)}{productMatches.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">Không tìm thấy sản phẩm phù hợp.</p>}</div>}
           </div>
           {fieldErrors.lines && <p className="text-xs text-red-500">{fieldErrors.lines}</p>}
         </div>
@@ -612,6 +634,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
       <div className={`md:col-span-2 flex flex-col text-sm ${pos ? "gap-1.5 lg:gap-1" : "gap-2"}`}>{!pos && <><div className="flex justify-between"><span>Tạm tính</span><span>{formatCurrency(subtotal)}</span></div><div className="flex justify-between"><span>Giảm giá</span><span>−{formatCurrency(Number(discount) || 0)}</span></div></>}{(!pos || deliveryEnabled) && <div className="flex justify-between"><span>Phí vận chuyển</span><span>{formatCurrency(Number(shipping) || 0)}</span></div>}<div className={`flex justify-between font-semibold ${pos ? "min-h-7 items-center text-base lg:h-6 lg:text-sm" : ""}`}><span>Tổng tiền</span>{pos ? <span className="relative ml-auto block w-36 shrink-0 pr-6 text-right lg:w-32"><span>{formatNumber(total)}</span><span className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-xs text-slate-500">₫</span></span> : <strong className="text-lg">{formatCurrency(total)}</strong>}</div></div>
     </section>
     <section className={`grid ${pos ? "gap-3 p-3 lg:gap-2 lg:p-4 lg:pt-1 lg:flex lg:flex-col" : "gap-4 p-4"} border bg-white md:grid-cols-2 ${pos ? "order-4 rounded-xl lg:order-none lg:col-start-2 lg:row-start-3 lg:rounded-none lg:border-x lg:border-t-0" : "rounded-xl"}`}>
+      {stockWarnings.length > 0 && <div className="md:col-span-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800" role="status"><p className="font-semibold">Bán vượt tồn kho (vẫn lưu được, tồn sẽ âm):</p><ul className="mt-1 list-disc pl-4">{stockWarnings.map((item) => <li key={item.label}>{item.label}: bán {item.qty.toLocaleString("vi-VN")}, còn {item.stock.toLocaleString("vi-VN")}</li>)}</ul></div>}
       <div className={pos ? "grid gap-3 md:grid-cols-2 lg:gap-2" : "contents"}>
       <div className={pos ? posFieldRowClass : "grid gap-1.5 text-sm font-medium"}>
         <label htmlFor={inputId("payment-amount-input")} className={pos ? "whitespace-nowrap" : ""}>{orderType === "dat_hang" ? "Tiền cọc" : "Khách đưa"}</label>

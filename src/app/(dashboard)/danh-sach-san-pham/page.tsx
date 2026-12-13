@@ -62,7 +62,7 @@ export default async function SanPhamPage({ searchParams }: PageProps) {
   if (ids.length) {
     const { data: variantData, error: variantError } = await supabase
       .from("bien_the_san_pham")
-      .select("id, san_pham_id, ma_sku, thuoc_tinh, gia_ban, gia_nhap, trang_thai")
+      .select("id, san_pham_id, ma_sku, thuoc_tinh, gia_ban, gia_nhap, trang_thai, ton_kho")
       .in("san_pham_id", ids)
       .order("created_at", { ascending: true });
     if (variantError) throw new Error("Không thể tải biến thể sản phẩm.");

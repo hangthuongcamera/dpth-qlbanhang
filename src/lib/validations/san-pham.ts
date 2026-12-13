@@ -18,6 +18,7 @@ export const sanPhamSchema = z.object({
   gia_nhap: z.coerce.number().finite("Giá nhập không hợp lệ").int("Giá nhập phải là số nguyên VND").min(0, "Giá nhập không được âm"),
   mo_ta: z.string().trim().max(2000, "Mô tả quá dài").optional().or(z.literal("")),
   trang_thai: z.boolean(),
+  quan_ly_ton_kho: z.boolean().default(false),
   bien_the: z.array(variantSchema),
 }).superRefine((product, context) => {
   const skuIndexes = new Map<string, number>();

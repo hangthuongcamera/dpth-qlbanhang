@@ -69,15 +69,24 @@ const pageConfig = {
     title: "Nhân viên",
     description: "Quản lý tài khoản và phân quyền nhân viên.",
   },
+  "/ton-kho": {
+    title: "Tồn kho",
+    description: "Số lượng tồn của các sản phẩm quản lý kho.",
+  },
+  "/phieu-nhap": {
+    title: "Phiếu nhập",
+    description: "Nhập hàng vào kho.",
+  },
 } as const;
 
 interface HeaderProps {
   showMobileMenu?: boolean;
   vaiTro?: VaiTro;
   hoTen?: string;
+  duocNhapHang?: boolean;
 }
 
-export function Header({ showMobileMenu = true, vaiTro = "staff", hoTen = "" }: HeaderProps) {
+export function Header({ showMobileMenu = true, vaiTro = "staff", hoTen = "", duocNhapHang = false }: HeaderProps) {
   const pathname = usePathname();
   const isFastSale = pathname.startsWith("/ban-nhanh");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -89,6 +98,8 @@ export function Header({ showMobileMenu = true, vaiTro = "staff", hoTen = "" }: 
   const isProductDetail = /^\/danh-sach-san-pham\/[^/]+$/.test(pathname);
   const isEditOrder = /^\/danh-sach-don-hang\/[^/]+\/chinh-sua$/.test(pathname);
   const isOrderDetail = /^\/danh-sach-don-hang\/[^/]+$/.test(pathname);
+  const isEditReceiptIn = /^\/phieu-nhap\/[^/]+\/chinh-sua$/.test(pathname);
+  const isReceiptInDetail = /^\/phieu-nhap\/[^/]+$/.test(pathname) && pathname !== "/phieu-nhap/them";
   const currentPage = pathname === "/danh-sach-khach-hang/them"
     ? { title: "Thêm khách hàng", description: "Tạo hồ sơ khách hàng mới." }
     : isEditCustomer
@@ -109,6 +120,16 @@ export function Header({ showMobileMenu = true, vaiTro = "staff", hoTen = "" }: 
                     ? { title: "Chỉnh sửa đơn hàng", description: "Cập nhật thông tin và sản phẩm của đơn hàng." }
                     : isOrderDetail
                       ? { title: "Chi tiết đơn hàng", description: "Thông tin đơn hàng, tiến độ và thanh toán." }
+                      : pathname === "/ton-kho/kiem-ke"
+                      ? { title: "Kiểm kê tồn kho", description: "Đối chiếu số đếm thực tế với tồn kho trên phần mềm." }
+                      : pathname === "/ton-kho/so-kho"
+                      ? { title: "Sổ kho", description: "Lịch sử nhập, xuất của mặt hàng." }
+                      : pathname === "/phieu-nhap/them"
+                      ? { title: "Lập phiếu nhập", description: "Ghi nhận hàng nhập vào kho." }
+                      : isEditReceiptIn
+                      ? { title: "Sửa phiếu nhập", description: "Cập nhật phiếu nhập nháp." }
+                      : isReceiptInDetail
+                      ? { title: "Chi tiết phiếu nhập", description: "Thông tin phiếu nhập hàng." }
                       : Object.entries(pageConfig).find(([path]) => {
       if (path === "/dashboard") {
         return pathname === path;
@@ -138,6 +159,7 @@ export function Header({ showMobileMenu = true, vaiTro = "staff", hoTen = "" }: 
             open={mobileSidebarOpen}
             onOpenChange={setMobileSidebarOpen}
             vaiTro={vaiTro}
+            duocNhapHang={duocNhapHang}
             hoTen={hoTen}
           />
         </div>}

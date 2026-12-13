@@ -75,3 +75,14 @@ export async function isOwner(): Promise<boolean> {
   const profile = await getCurrentUserProfile();
   return profile?.vai_tro === "owner" && profile?.trang_thai === "active";
 }
+
+/**
+ * Người dùng hiện tại có được nhập hàng không (chủ shop hoặc nhân viên được cấp quyền).
+ * Trả về false nếu database chưa có chức năng nhập hàng.
+ */
+export const getDuocNhapHang = cache(async (): Promise<boolean> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("fn_duoc_nhap_hang");
+  if (error) return isOwner();
+  return Boolean(data);
+});

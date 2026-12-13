@@ -10,16 +10,17 @@ interface DashboardShellProps {
   children: React.ReactNode;
   vaiTro?: VaiTro;
   hoTen?: string;
+  duocNhapHang?: boolean;
 }
 
-export function DashboardShell({ children, vaiTro = "staff", hoTen = "" }: DashboardShellProps) {
+export function DashboardShell({ children, vaiTro = "staff", hoTen = "", duocNhapHang = false }: DashboardShellProps) {
   const isFastSale = usePathname().startsWith("/ban-nhanh");
 
   return (
     <div className="min-h-dvh min-w-0 bg-slate-50">
-      {!isFastSale && <Sidebar vaiTro={vaiTro} />}
+      {!isFastSale && <Sidebar vaiTro={vaiTro} duocNhapHang={duocNhapHang} />}
       <div className={`min-w-0 ${isFastSale ? "" : "md:pl-64"}`}>
-        <Header showMobileMenu={true} vaiTro={vaiTro} hoTen={hoTen} />
+        <Header showMobileMenu={true} vaiTro={vaiTro} hoTen={hoTen} duocNhapHang={duocNhapHang} />
         <main className="min-w-0">
           <PageTransition>{children}</PageTransition>
         </main>

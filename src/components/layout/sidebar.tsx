@@ -14,8 +14,10 @@ import {
   Settings,
   ChevronDown,
   UserCog,
+  Warehouse,
 } from "lucide-react";
 import type { VaiTro } from "@/lib/supabase/user-profile";
+import { canSeeMenuChild } from "./menu-access";
 
 const menuItems = [
   {
@@ -40,6 +42,16 @@ const menuItems = [
     children: [
       { title: "Danh mục sản phẩm", href: "/danh-muc-san-pham" },
       { title: "Danh sách sản phẩm", href: "/danh-sach-san-pham" },
+    ],
+  },
+  {
+    title: "Kho hàng",
+    href: "#",
+    icon: Warehouse,
+    children: [
+      { title: "Tồn kho", href: "/ton-kho" },
+      { title: "Phiếu nhập", href: "/phieu-nhap" },
+      { title: "Kiểm kê", href: "/ton-kho/kiem-ke" },
     ],
   },
   {
@@ -87,16 +99,18 @@ const staffBottomItems: typeof ownerMenuItems = [];
 
 interface SidebarProps {
   vaiTro?: VaiTro;
+  duocNhapHang?: boolean;
 }
 
-export function Sidebar({ vaiTro = "staff" }: SidebarProps) {
+export function Sidebar({ vaiTro = "staff", duocNhapHang = false }: SidebarProps) {
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<string | null>(() =>
     pathname.startsWith("/danh-muc-san-pham") || pathname.startsWith("/danh-sach-san-pham")
       ? "Sản phẩm"
       : pathname.startsWith("/danh-sach-khach-hang") || pathname.startsWith("/nhom-khach-hang") || pathname.startsWith("/bang-gia-nhom")
         ? "Khách hàng"
-        : pathname.startsWith("/danh-sach-don-hang") || pathname.startsWith("/don-dat-hang") || pathname.startsWith("/ban-nhanh") ? "Đơn hàng" : null,
+        : pathname.startsWith("/danh-sach-don-hang") || pathname.startsWith("/don-dat-hang") || pathname.startsWith("/ban-nhanh") ? "Đơn hàng"
+          : pathname.startsWith("/ton-kho") || pathname.startsWith("/phieu-nhap") ? "Kho hàng" : null,
   );
 
   const bottomItems = vaiTro === "owner" ? ownerMenuItems : staffBottomItems;
@@ -138,7 +152,7 @@ export function Sidebar({ vaiTro = "staff" }: SidebarProps) {
                 </button>
                 {openMenu === item.title && (
                   <div className="ml-8 mt-1 space-y-1 border-l border-slate-200 pl-3">
-                    {item.children.filter((child) => vaiTro === "owner" || child.href !== "/bang-gia-nhom").map((child) => {
+                    {item.children.filter((child) => canSeeMenuChild(child.href, vaiTro, duocNhapHang)).map((child) => {
                       const childActive = pathname === child.href || pathname.startsWith(`${child.href}/`);
                       return (
                         <Link key={child.href} href={child.href} target={child.href === "/ban-nhanh" ? "_blank" : undefined} rel={child.href === "/ban-nhanh" ? "noopener noreferrer" : undefined} className={`block rounded-md px-3 py-2 text-sm transition ${childActive ? "bg-primary/10 font-medium text-primary" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"}`}>

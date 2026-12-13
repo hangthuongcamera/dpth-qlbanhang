@@ -36,7 +36,9 @@ export async function layDanhSachNhanVien(): Promise<NhanVienRecord[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("nhan_vien_danh_sach");
   if (error) throw new Error("Không thể tải danh sách nhân viên từ Supabase.");
-  return (data ?? []) as NhanVienRecord[];
+  const { data: quyen, error: quyenError } = await supabase.rpc("nhan_vien_quyen_nhap_hang");
+  const quyenMap = new Map(((quyenError ? [] : quyen ?? []) as { id: string; duoc_nhap_hang: boolean }[]).map((row) => [row.id, row.duoc_nhap_hang]));
+  return ((data ?? []) as NhanVienRecord[]).map((nv) => ({ ...nv, duoc_nhap_hang: quyenError ? null : quyenMap.get(nv.id) ?? false }));
 }
 
 export async function themNhanVien(input: {

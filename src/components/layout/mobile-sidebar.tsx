@@ -15,6 +15,7 @@ import {
   ChevronDown,
   UserRound,
   UserCog,
+  Warehouse,
   KeyRound,
 } from "lucide-react";
 
@@ -23,6 +24,7 @@ import { LogoutButton } from "./logout-button";
 import { DoiMatKhauDialog } from "./doi-mat-khau-dialog";
 import { Button } from "@/components/ui/button";
 import type { VaiTro } from "@/lib/supabase/user-profile";
+import { canSeeMenuChild } from "./menu-access";
 
 const menuItems = [
   {
@@ -47,6 +49,16 @@ const menuItems = [
     children: [
       { title: "Danh mục sản phẩm", href: "/danh-muc-san-pham" },
       { title: "Danh sách sản phẩm", href: "/danh-sach-san-pham" },
+    ],
+  },
+  {
+    title: "Kho hàng",
+    href: "#",
+    icon: Warehouse,
+    children: [
+      { title: "Tồn kho", href: "/ton-kho" },
+      { title: "Phiếu nhập", href: "/phieu-nhap" },
+      { title: "Kiểm kê", href: "/ton-kho/kiem-ke" },
     ],
   },
   {
@@ -82,6 +94,7 @@ interface MobileSidebarProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   vaiTro?: VaiTro;
+  duocNhapHang?: boolean;
   hoTen?: string;
 }
 
@@ -89,6 +102,7 @@ export function MobileSidebar({
   open,
   onOpenChange,
   vaiTro = "staff",
+  duocNhapHang = false,
   hoTen = "",
 }: MobileSidebarProps) {
   const pathname = usePathname();
@@ -98,7 +112,8 @@ export function MobileSidebar({
       ? "Sản phẩm"
       : pathname.startsWith("/danh-sach-khach-hang") || pathname.startsWith("/nhom-khach-hang") || pathname.startsWith("/bang-gia-nhom")
         ? "Khách hàng"
-        : pathname.startsWith("/danh-sach-don-hang") || pathname.startsWith("/don-dat-hang") || pathname.startsWith("/ban-nhanh") ? "Đơn hàng" : null,
+        : pathname.startsWith("/danh-sach-don-hang") || pathname.startsWith("/don-dat-hang") || pathname.startsWith("/ban-nhanh") ? "Đơn hàng"
+          : pathname.startsWith("/ton-kho") || pathname.startsWith("/phieu-nhap") ? "Kho hàng" : null,
   );
 
   const bottomItems = vaiTro === "owner" ? ownerBottomItems : staffBottomItems;
@@ -146,7 +161,7 @@ export function MobileSidebar({
                     </button>
                     {openMenu === item.title && (
                       <div className="ml-8 mt-1 space-y-1 border-l border-slate-200 pl-3">
-                        {item.children.filter((child) => vaiTro === "owner" || child.href !== "/bang-gia-nhom").map((child) => {
+                        {item.children.filter((child) => canSeeMenuChild(child.href, vaiTro, duocNhapHang)).map((child) => {
                           const childActive = pathname === child.href || pathname.startsWith(`${child.href}/`);
                           return (
                           <Link key={child.href} href={child.href} onClick={handleNavigate} className={`flex min-h-10 items-center rounded-md px-3 py-2 text-sm transition ${childActive ? "bg-primary/10 font-medium text-primary" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"}`}>

@@ -25,6 +25,18 @@ type ProductTableProps = {
   canManage: boolean;
 };
 
+/** Tổng tồn kho của sản phẩm (cộng các biến thể đang kinh doanh); null nếu không quản lý kho. */
+function tongTon(product: SanPham) {
+  if (!product.quan_ly_ton_kho) return null;
+  const variants = (product.bien_the_san_pham ?? []).filter((variant) => variant.trang_thai);
+  return variants.length ? variants.reduce((sum, variant) => sum + Number(variant.ton_kho ?? 0), 0) : Number(product.ton_kho ?? 0);
+}
+const TonBadge = ({ product }: { product: SanPham }) => {
+  const ton = tongTon(product);
+  if (ton === null) return null;
+  return <span className={`app-badge ${ton > 0 ? "bg-sky-50 text-sky-700" : "bg-red-50 text-red-700"}`}>Tồn: {ton.toLocaleString("vi-VN")}</span>;
+};
+
 type Notification = { type: "success" | "error"; message: string } | null;
 
 export function ProductTable({
@@ -183,6 +195,7 @@ const activeCount = products.filter((product) => product.trang_thai).length;
             <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-sm">
               <div className="min-w-0"><span className="text-xs text-slate-500">Loại</span><p className="break-words text-slate-700">{product.loai_san_pham?.ten_loai ?? "—"}</p></div>
               <div className="min-w-0"><span className="text-xs text-slate-500">Đơn vị</span><p className="break-words text-slate-700">{product.don_vi_tinh || "—"}</p></div>
+              {product.quan_ly_ton_kho && <div className="col-span-2"><TonBadge product={product} /></div>}
             </div>
             {hasVariantAttributes && <>
               <button type="button" aria-expanded={isExpanded} aria-label={`${isExpanded ? "Thu gọn" : "Mở rộng"} biến thể ${product.ten_san_pham}`} onClick={() => setExpandedProducts((current) => { const next = new Set(current); if (next.has(product.id)) next.delete(product.id); else next.add(product.id); return next; })} className="mt-3 flex h-10 w-full items-center justify-between gap-2 border-t border-slate-100 pt-3 text-left text-sm font-medium text-primary">
@@ -191,7 +204,7 @@ const activeCount = products.filter((product) => product.trang_thai).length;
               {isExpanded && <div className="mt-3 space-y-2">
                 {variants.map((variant) => <Link key={variant.id} href={`/danh-sach-san-pham/${product.id}/bien-the/${variant.id}`} className="block min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-3 hover:bg-slate-100">
                   <p className="break-words text-sm font-medium text-primary">{[product.ten_san_pham, ...Object.entries(variant.thuoc_tinh ?? {}).map(([name, value]) => `${name}: ${value}`)].join(" – ")}</p>
-                  <p className="mt-1 break-all text-xs text-slate-500">SKU: {variant.ma_sku || "—"}</p>
+                  <p className="mt-1 break-all text-xs text-slate-500">SKU: {variant.ma_sku || "—"}{product.quan_ly_ton_kho ? ` · Tồn: ${Number(variant.ton_kho ?? 0).toLocaleString("vi-VN")}` : ""}</p>
                   <div className="mt-2 flex items-center justify-between gap-3 text-sm"><span className="text-slate-500">Giá bán</span><span className="font-medium text-slate-900">{formatCurrency(Number(variant.gia_ban))}</span></div>
                   <div className="mt-2"><span className={`app-badge ${variant.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-200 text-slate-600"}`}>{variant.trang_thai ? "Đang kinh doanh" : "Ngừng kinh doanh"}</span></div>
                 </Link>)}
@@ -239,6 +252,7 @@ const activeCount = products.filter((product) => product.trang_thai).length;
                       <span className={`app-badge ${product.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                         {product.trang_thai ? "Đang kinh doanh" : "Ngừng kinh doanh"}
                       </span>
+                      {product.quan_ly_ton_kho && <span className="ml-2"><TonBadge product={product} /></span>}
                     </TableCell>
                   </TableRow>
                   {isExpanded && hasVariantAttributes && <TableRow>
@@ -248,7 +262,7 @@ const activeCount = products.filter((product) => product.trang_thai).length;
                           <thead className="bg-slate-100 text-xs font-semibold text-slate-600"><tr><th className="px-3 py-2.5">Tên biến thể / SKU</th><th className="px-3 py-2.5">Giá bán</th><th className="px-3 py-2.5">Trạng thái</th></tr></thead>
                           <tbody className="divide-y divide-slate-200 bg-white">
                             {variants.map((variant) => <tr key={variant.id} tabIndex={0} className="cursor-pointer hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary" onClick={() => router.push(`/danh-sach-san-pham/${product.id}/bien-the/${variant.id}`)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push(`/danh-sach-san-pham/${product.id}/bien-the/${variant.id}`); } }}>
-                              <td className="px-3 py-3"><div className="font-medium text-primary">{[product.ten_san_pham, ...Object.entries(variant.thuoc_tinh ?? {}).map(([name, value]) => `${name}: ${value}`)].join(" – ")}</div><div className="mt-0.5 text-xs text-slate-500">SKU: {variant.ma_sku || "—"}</div></td>
+                              <td className="px-3 py-3"><div className="font-medium text-primary">{[product.ten_san_pham, ...Object.entries(variant.thuoc_tinh ?? {}).map(([name, value]) => `${name}: ${value}`)].join(" – ")}</div><div className="mt-0.5 text-xs text-slate-500">SKU: {variant.ma_sku || "—"}{product.quan_ly_ton_kho ? ` · Tồn: ${Number(variant.ton_kho ?? 0).toLocaleString("vi-VN")}` : ""}</div></td>
                               <td className="whitespace-nowrap px-3 py-3">{formatCurrency(Number(variant.gia_ban))}</td>
                               <td className="px-3 py-3"><span className={`app-badge ${variant.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{variant.trang_thai ? "Đang kinh doanh" : "Ngừng kinh doanh"}</span></td>
                             </tr>)}

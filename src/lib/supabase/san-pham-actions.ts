@@ -27,6 +27,7 @@ export async function luuSanPham(id: string | null, data: unknown) {
       gia_nhap: representativeVariant?.gia_nhap ?? product.gia_nhap,
       mo_ta: product.mo_ta || null,
       trang_thai: product.trang_thai,
+      quan_ly_ton_kho: product.quan_ly_ton_kho,
     },
     p_bien_the: product.bien_the,
   });

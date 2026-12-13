@@ -9,4 +9,6 @@ export interface NhanVienRecord {
   created_at: string;
   don_hang_count: number;
   phieu_thu_count: number;
+  /** null khi database chưa có chức năng nhập hàng */
+  duoc_nhap_hang?: boolean | null;
 }

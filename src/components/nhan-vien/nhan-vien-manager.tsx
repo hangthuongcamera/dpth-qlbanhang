@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { themNhanVien, capNhatNhanVien, adminDoiMatKhauNhanVien, xoaNhanVien } from "@/lib/supabase/nhan-vien-actions";
+import { capQuyenNhapHang } from "@/lib/supabase/kho-actions";
+import { Switch } from "@/components/ui/switch";
 import type { NhanVienRecord } from "@/lib/supabase/nhan-vien-types";
 
 interface Props { danhSach: NhanVienRecord[]; currentUserId: string }
@@ -47,6 +49,16 @@ export function NhanVienManager({ danhSach: initialDanhSach, currentUserId }: Pr
       if (result.error) { setFormError(result.error); return; }
       setDanhSach((prev) => prev.map((nv) => nv.id === selectedNv.id ? { ...nv, ho_ten: formHoTen.trim(), vai_tro: formVaiTro, ten_dang_nhap: formUsername.trim().toLowerCase(), email: formEmail.trim() || null } : nv));
       setDialogMode(null);
+    });
+  }
+  function handleQuyenNhapHang(nv: NhanVienRecord, choPhep: boolean) {
+    startTransition(async () => {
+      try {
+        await capQuyenNhapHang(nv.id, choPhep);
+        setDanhSach((prev) => prev.map((item) => item.id === nv.id ? { ...item, duoc_nhap_hang: choPhep } : item));
+      } catch (error) {
+        window.alert(error instanceof Error ? error.message : "Không thể cập nhật quyền nhập hàng.");
+      }
     });
   }
   function openDoiMatKhau(nv: NhanVienRecord) { setSelectedNv(nv); setFormMatKhau(""); setFormError(""); setFormSuccess(""); setDialogMode("doi-mat-khau"); }
@@ -102,6 +114,7 @@ export function NhanVienManager({ danhSach: initialDanhSach, currentUserId }: Pr
                   <p className="break-all md:inline">Tên đăng nhập: <span className="font-medium text-slate-700">{nv.ten_dang_nhap}</span>{nv.email ? ` · ${nv.email}` : " · Không có email"}</p>
                   <p className="md:inline md:before:content-['_·_']">Đơn: {orderCount}, phiếu thu: {nv.phieu_thu_count ?? 0} · Tạo ngày {formatDate(nv.created_at)}</p>
                 </div>
+                {!isOwnerAccount && nv.duoc_nhap_hang !== null && nv.duoc_nhap_hang !== undefined && <div className="mt-1 flex items-center gap-1 text-xs text-slate-600"><Switch label={`Cho ${nv.ho_ten} nhập hàng`} checked={nv.duoc_nhap_hang} disabled={isPending} onCheckedChange={(next) => handleQuyenNhapHang(nv, next)} /><span>Được nhập hàng (lập phiếu nhập, không thấy giá nhập)</span></div>}
               </div>
             </div>
             {!isMe && <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-100 pt-2.5 md:gap-1.5 md:border-t-0 md:pt-0"><Button variant="ghost" size="icon" title={nv.trang_thai === "active" ? "Vô hiệu hóa tài khoản" : "Kích hoạt lại tài khoản"} onClick={() => handleToggleTrangThai(nv)} disabled={isPending}>{nv.trang_thai === "active" ? <XCircle className="h-4 w-4 text-amber-500" /> : <CheckCircle className="h-4 w-4 text-emerald-600" />}</Button><Button variant="ghost" size="icon" title="Đổi mật khẩu" onClick={() => openDoiMatKhau(nv)} disabled={isPending}><KeyRound className="h-4 w-4 text-blue-600" /></Button><Button variant="ghost" size="icon" title="Sửa thông tin & vai trò" onClick={() => openSua(nv)} disabled={isPending}><Pencil className="h-4 w-4 text-slate-500" /></Button><Button variant="ghost" size="icon" title={recordHasHistory ? "Vô hiệu hóa tài khoản (đã có giao dịch)" : "Xóa vĩnh viễn"} onClick={() => { setXoaTarget(nv); setFormError(""); }} disabled={isPending}><Trash2 className="h-4 w-4 text-red-500" /></Button></div>}

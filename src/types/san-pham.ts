@@ -13,6 +13,7 @@ export type BienTheSanPham = {
   gia_ban: number;
   gia_nhap: number;
   trang_thai: boolean;
+  ton_kho?: number;
 };
 
 export type SanPham = {
@@ -25,6 +26,8 @@ export type SanPham = {
   gia_nhap: number;
   mo_ta: string | null;
   trang_thai: boolean;
+  quan_ly_ton_kho?: boolean;
+  ton_kho?: number;
   loai_san_pham?: Pick<LoaiSanPham, "ten_loai"> | null;
   bien_the_san_pham?: BienTheSanPham[];
 };
