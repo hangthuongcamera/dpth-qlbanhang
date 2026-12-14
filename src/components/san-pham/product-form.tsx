@@ -332,7 +332,7 @@ export function ProductForm({ categories, product, initialProductCode }: Product
               </tbody>
             </table>
           </div>}
-          {values.bien_the.length > 0 && <p className="text-xs text-slate-500">Hiện có {values.bien_the.length} biến thể. Chưa quản lý tồn kho ở bước này.</p>}
+          {values.bien_the.length > 0 && <p className="text-xs text-slate-500">Hiện có {values.bien_the.length} biến thể.{values.quan_ly_ton_kho ? " Số tồn từng biến thể xem ở Kho hàng → Tồn kho; nhập tồn ban đầu bằng Kiểm kê." : ""}</p>}
         </div>
       </section>}
 
