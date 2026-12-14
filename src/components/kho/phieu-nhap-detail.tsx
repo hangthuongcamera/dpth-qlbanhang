@@ -8,6 +8,7 @@ import { CheckCircle2, Pencil, RotateCcw, Save, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/kho/confirm-dialog";
 import { capNhatGiaPhieuNhap, huyPhieuNhap, xacNhanPhieuNhap, xoaPhieuNhapNhap } from "@/lib/supabase/kho-actions";
 import type { PhieuNhap, PhieuNhapDong } from "@/lib/supabase/kho-server";
 import { TRANG_THAI_PHIEU_NHAP, dateLabel, dateTimeLabel, soKhoHref, trangThaiPhieuNhapClass } from "@/lib/kho-utils";
@@ -21,6 +22,7 @@ export function PhieuNhapDetail({ phieu, dong, owner, canEditDraft, names }: Pro
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [confirmAction, setConfirmAction] = useState<"xac_nhan" | "xoa" | null>(null);
   const [prices, setPrices] = useState<Record<string, string>>(() => Object.fromEntries(dong.map((line) => [line.id, line.don_gia_nhap === null ? "" : formatNumber(line.don_gia_nhap)])));
 
   const isDraft = phieu.trang_thai === "nhap";
@@ -46,16 +48,14 @@ export function PhieuNhapDetail({ phieu, dong, owner, canEditDraft, names }: Pro
   };
 
   const confirmReceipt = () => {
-    if (!window.confirm(`Xác nhận nhập kho ${formatNumber(totalQty)} sản phẩm? Sau khi xác nhận, phiếu không sửa số lượng được nữa.`)) return;
-    void run(() => xacNhanPhieuNhap(phieu.id), "Đã xác nhận phiếu nhập và cộng tồn kho.");
+    void run(() => xacNhanPhieuNhap(phieu.id), "Đã xác nhận phiếu nhập và cộng tồn kho.").then(() => setConfirmAction(null));
   };
 
   const deleteDraft = () => {
-    if (!window.confirm(`Xóa phiếu nhập nháp ${phieu.ma_phieu_nhap}? Thao tác này không hoàn tác được.`)) return;
     setWorking(true);
     xoaPhieuNhapNhap(phieu.id)
       .then(() => { router.push("/phieu-nhap"); router.refresh(); })
-      .catch((error) => { setMessage({ type: "error", text: error instanceof Error ? error.message : "Không thể xóa phiếu." }); setWorking(false); });
+      .catch((error) => { setMessage({ type: "error", text: error instanceof Error ? error.message : "Không thể xóa phiếu." }); setWorking(false); setConfirmAction(null); });
   };
 
   const savePrices = () => run(
@@ -73,9 +73,9 @@ export function PhieuNhapDetail({ phieu, dong, owner, canEditDraft, names }: Pro
         <div className="flex flex-wrap gap-2">
           <Link href="/phieu-nhap" className={buttonVariants({ variant: "outline" })}>Quay lại</Link>
           {isDraft && canEditDraft && <>
-            <Button type="button" variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" disabled={working} onClick={deleteDraft}><Trash2 className="mr-2 h-4 w-4" />Xóa nháp</Button>
+            <Button type="button" variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" disabled={working} onClick={() => setConfirmAction("xoa")}><Trash2 className="mr-2 h-4 w-4" />Xóa nháp</Button>
             <Link href={`/phieu-nhap/${phieu.id}/chinh-sua`} className={buttonVariants({ variant: "outline" })}><Pencil className="mr-2 h-4 w-4" />Sửa</Link>
-            <Button type="button" disabled={working} onClick={confirmReceipt}><CheckCircle2 className="mr-2 h-4 w-4" />Xác nhận nhập kho</Button>
+            <Button type="button" disabled={working} onClick={() => setConfirmAction("xac_nhan")}><CheckCircle2 className="mr-2 h-4 w-4" />Xác nhận nhập kho</Button>
           </>}
           {isConfirmed && owner && <Button type="button" variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" disabled={working} onClick={() => setCancelOpen(true)}><RotateCcw className="mr-2 h-4 w-4" />Hủy phiếu</Button>}
         </div>
@@ -119,6 +119,16 @@ export function PhieuNhapDetail({ phieu, dong, owner, canEditDraft, names }: Pro
       {!owner && <p className="text-xs text-slate-500">Giá nhập do chủ cửa hàng quản lý.</p>}
       {message && <p className={`rounded-lg border px-3 py-2 text-sm ${message.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-red-200 bg-red-50 text-red-700"}`}>{message.text}</p>}
 
+      <ConfirmDialog
+        open={confirmAction !== null}
+        onOpenChange={(open) => { if (!open) setConfirmAction(null); }}
+        title={confirmAction === "xoa" ? `Xóa phiếu nháp ${phieu.ma_phieu_nhap}?` : `Xác nhận nhập kho ${phieu.ma_phieu_nhap}?`}
+        description={confirmAction === "xoa" ? "Phiếu nháp sẽ bị xóa hẳn. Thao tác này không hoàn tác được." : `Tồn kho sẽ được cộng ${formatNumber(totalQty)} sản phẩm. Sau khi xác nhận, phiếu không sửa số lượng được nữa.`}
+        confirmLabel={confirmAction === "xoa" ? "Xóa phiếu" : "Xác nhận nhập kho"}
+        danger={confirmAction === "xoa"}
+        working={working}
+        onConfirm={() => (confirmAction === "xoa" ? deleteDraft() : confirmReceipt())}
+      />
       <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
         <DialogContent>
           <DialogHeader>

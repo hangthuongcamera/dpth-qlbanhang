@@ -7,6 +7,7 @@ import { CheckCircle2, Save, Trash2 } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/kho/confirm-dialog";
 import { SearchInput } from "@/components/ui/search-input";
 import { luuPhieuNhap } from "@/lib/supabase/kho-actions";
 import type { MatHangKho } from "@/lib/supabase/kho-server";
@@ -34,6 +35,7 @@ export function PhieuNhapForm({ items, owner, initial }: { items: MatHangKho[]; 
   const [searchOpen, setSearchOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const matches = useMemo(() => {
     const keyword = normalizeKho(search);
@@ -55,11 +57,15 @@ export function PhieuNhapForm({ items, owner, initial }: { items: MatHangKho[]; 
   const totalValue = lines.reduce((sum, line) => sum + (line.price ?? 0) * line.qty, 0);
   const missingPrice = lines.some((line) => line.price === null);
 
-  const save = async (confirm: boolean) => {
+  const validate = () => {
     setError("");
-    if (!lines.length) { setError("Vui lòng thêm ít nhất một mặt hàng."); return; }
-    if (lines.some((line) => !Number.isSafeInteger(line.qty) || line.qty < 1)) { setError("Số lượng nhập phải là số nguyên lớn hơn 0."); return; }
-    if (confirm && !window.confirm(`Xác nhận phiếu nhập? Tồn kho sẽ được cộng ${formatNumber(totalQty)} sản phẩm và phiếu không sửa được nữa.`)) return;
+    if (!lines.length) { setError("Vui lòng thêm ít nhất một mặt hàng."); return false; }
+    if (lines.some((line) => !Number.isSafeInteger(line.qty) || line.qty < 1)) { setError("Số lượng nhập phải là số nguyên lớn hơn 0."); return false; }
+    return true;
+  };
+
+  const save = async (confirm: boolean) => {
+    if (!validate()) return;
     setSaving(true);
     try {
       const result = await luuPhieuNhap(initial?.id ?? null, {
@@ -73,6 +79,7 @@ export function PhieuNhapForm({ items, owner, initial }: { items: MatHangKho[]; 
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Không thể lưu phiếu nhập.");
       setSaving(false);
+      setConfirmOpen(false);
     }
   };
 
@@ -139,8 +146,17 @@ export function PhieuNhapForm({ items, owner, initial }: { items: MatHangKho[]; 
       <div className="app-form-actions flex-wrap">
         <Link href={initial ? `/phieu-nhap/${initial.id}` : "/phieu-nhap"} className={buttonVariants({ variant: "outline" })}>Hủy</Link>
         <Button type="button" variant="outline" onClick={() => save(false)} disabled={saving}><Save className="mr-2 h-4 w-4" />{saving ? "Đang lưu..." : "Lưu nháp"}</Button>
-        <Button type="button" onClick={() => save(true)} disabled={saving}><CheckCircle2 className="mr-2 h-4 w-4" />Lưu và nhập kho</Button>
+        <Button type="button" onClick={() => { if (validate()) setConfirmOpen(true); }} disabled={saving}><CheckCircle2 className="mr-2 h-4 w-4" />Lưu và nhập kho</Button>
       </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Lưu và nhập kho?"
+        description={`Tồn kho sẽ được cộng ${formatNumber(totalQty)} sản phẩm. Sau khi nhập kho, phiếu không sửa số lượng được nữa.`}
+        confirmLabel="Nhập kho"
+        working={saving}
+        onConfirm={() => void save(true)}
+      />
     </section>
   );
 }

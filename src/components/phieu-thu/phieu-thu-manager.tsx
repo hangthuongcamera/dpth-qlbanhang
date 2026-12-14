@@ -274,7 +274,7 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
         </div>}
       </div>
       <div className="min-w-0">
-        <select aria-label="Lọc theo trạng thái phiếu thu" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); navigateList(1, { status: event.target.value }, true); }} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"><option value="all">Tất cả trạng thái</option><option value="nhap">Nháp</option><option value="da_xac_nhan">Đã xác nhận</option><option value="da_huy">Đã hủy</option></select>
+        <select aria-label="Lọc theo trạng thái phiếu thu" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); navigateList(1, { status: event.target.value }, true); }} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"><option value="all">Mọi trạng thái</option><option value="nhap">Nháp</option><option value="da_xac_nhan">Đã xác nhận</option><option value="da_huy">Đã hủy</option></select>
       </div>
       <div className="static col-span-2 min-w-0 md:relative lg:col-span-1">
         <Button type="button" variant="outline" aria-expanded={otherFiltersOpen} aria-controls="receipt-more-filters" onClick={() => { setOtherFiltersOpen((open) => !open); setDateMenuOpen(false); }} className="w-full justify-between px-3 font-normal text-slate-700">

@@ -15,7 +15,15 @@ const dateInput = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asi
 const dateLabel = (v: string) => v ? new Date(`${v.slice(0,10)}T00:00:00`).toLocaleDateString("vi-VN") : "—";
 const transactionDay = (value: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value));
 const transactionLabel = (value: string) => new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Bangkok", dateStyle: "short", timeStyle: "short" }).format(new Date(value));
-const typeLabel = (value: string) => value === "huy_phieu_thu" ? "Đảo giao dịch khi hủy phiếu thu" : value;
+const LOAI_GIAO_DICH_CONG_NO: Record<string, string> = {
+  ban_hang: "Bán hàng",
+  huy_ban_hang: "Hủy bán hàng",
+  thanh_toan: "Thanh toán",
+  dieu_chinh_tang: "Điều chỉnh tăng nợ",
+  dieu_chinh_giam: "Điều chỉnh giảm nợ",
+  huy_phieu_thu: "Đảo giao dịch khi hủy phiếu thu",
+};
+const typeLabel = (value: string) => LOAI_GIAO_DICH_CONG_NO[value] ?? value;
 
 export function CongNoLedger({ customer, transactions }: { customer: DebtLedgerCustomer; transactions: DebtTransaction[] }) {
   const today = new Date();

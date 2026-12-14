@@ -309,7 +309,7 @@ export function OrderTable({
               aria-label="Lọc theo trạng thái đơn hàng"
               className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <option value="all">Tất cả trạng thái</option>
+              <option value="all">Mọi trạng thái</option>
               <option value="xac_nhan">Đã xác nhận</option>
               <option value="dang_thuc_hien">Đang thực hiện</option>
               <option value="hoan_thanh">Hoàn thành</option>
