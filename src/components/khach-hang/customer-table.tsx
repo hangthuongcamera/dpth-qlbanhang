@@ -378,7 +378,7 @@ export function CustomerTable({
             }
             className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <option value="all">Tất cả trạng thái</option>
+            <option value="all">Mọi trạng thái</option>
             <option value="active">Đang hoạt động</option>
             <option value="inactive">Ngừng hoạt động</option>
           </select>
@@ -405,11 +405,11 @@ export function CustomerTable({
             >
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="break-words text-sm font-semibold text-slate-900">
+                  <p className="break-words text-base font-semibold text-slate-900">
                     {customer.ten_khach_hang}{customer.so_dien_thoai ? ` - ${customer.so_dien_thoai}` : ""}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Mã KH: {customer.ma_khach_hang}
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {customer.ma_khach_hang}
                   </p>
                 </div>
 

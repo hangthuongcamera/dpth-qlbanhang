@@ -8,6 +8,7 @@ import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatCurrency } from "@/types/don-hang";
+import { dateLabel } from "@/lib/kho-utils";
 import type { CuaHangSettings } from "@/lib/cua-hang-settings";
 
 type PrintFormat = "k80" | "a4" | "a5";
@@ -60,7 +61,7 @@ export function OrderPrintDialog({ order, customer, lines, paidAmount, remaining
       {format === "k80" ? <article className="print-paper print-k80">
         <header className="print-center"><h1>{settings.ten_cua_hang}</h1><p>Hotline / Zalo: {settings.hotline}</p>{settings.dia_chi && <p>{settings.dia_chi}</p>}<p>HÓA ĐƠN BÁN HÀNG</p></header>
         <div className="print-separator" />
-        <p><strong>Mã đơn:</strong> {order.ma_don_hang}</p><p><strong>Ngày in:</strong> {printedAt || order.ngay_dat}</p><p><strong>Khách hàng:</strong> {customer.ten_khach_hang}</p><p><strong>SĐT:</strong> {deliveryPhone || "—"}</p>
+        <p><strong>Mã đơn:</strong> {order.ma_don_hang}</p><p><strong>Ngày in:</strong> {printedAt || dateLabel(order.ngay_dat)}</p><p><strong>Khách hàng:</strong> {customer.ten_khach_hang}</p><p><strong>SĐT:</strong> {deliveryPhone || "—"}</p>
         <div className="print-separator" />
         {lines.map((line, index) => <div key={`${line.ma_san_pham}-${line.ma_sku ?? index}`} className="print-receipt-line"><strong>{line.ten_san_pham}{line.thuoc_tinh ? ` · ${line.thuoc_tinh}` : ""}</strong><p>{line.so_luong} {line.don_vi_tinh} × {formatCurrency(line.don_gia)}</p><p className="print-right">{formatCurrency(line.thanh_tien)}</p></div>)}
         <div className="print-separator" />
@@ -77,7 +78,7 @@ export function OrderPrintDialog({ order, customer, lines, paidAmount, remaining
         <header className="print-center"><h1>PHIẾU ĐẶT HÀNG &amp; GIAO NHẬN ĐỒNG PHỤC</h1></header>
         <div className="print-columns">
           <section><h2>ĐƠN VỊ CUNG CẤP</h2><p><strong>{settings.ten_cua_hang}</strong></p><p>Hotline / Zalo: {settings.hotline}</p>{settings.dia_chi && <p>Địa chỉ: {settings.dia_chi}</p>}</section>
-          <section><h2>THÔNG TIN KHÁCH HÀNG</h2><p><strong>{customer.ten_khach_hang}</strong> · {customer.ma_khach_hang}</p><p>SĐT: {deliveryPhone || "—"}</p><p>Địa chỉ nhận: {deliveryAddress || "—"}</p><p>Mã đơn: {order.ma_don_hang}</p><p>Ngày đặt: {order.ngay_dat}</p><p>Hạn giao: {order.han_giao || "—"}</p></section>
+          <section><h2>THÔNG TIN KHÁCH HÀNG</h2><p><strong>{customer.ten_khach_hang}</strong> · {customer.ma_khach_hang}</p><p>SĐT: {deliveryPhone || "—"}</p><p>Địa chỉ nhận: {deliveryAddress || "—"}</p><p>Mã đơn: {order.ma_don_hang}</p><p>Ngày đặt: {dateLabel(order.ngay_dat)}</p><p>Hạn giao: {dateLabel(order.han_giao)}</p></section>
         </div>
         <table className="print-table"><thead><tr><th>STT</th><th>Sản phẩm &amp; quy cách</th><th>ĐVT</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>{lines.map((line, index) => <tr key={`${line.ma_san_pham}-${line.ma_sku ?? index}`}><td>{index + 1}</td><td><strong>{line.ten_san_pham}</strong><div>{line.ma_san_pham}{line.thuoc_tinh ? ` · ${line.thuoc_tinh}` : ""}{line.ma_sku ? ` · SKU ${line.ma_sku}` : ""}</div></td><td>{line.don_vi_tinh || "—"}</td><td>{line.so_luong}</td><td>{formatCurrency(line.don_gia)}</td><td>{formatCurrency(line.thanh_tien)}</td></tr>)}</tbody></table>
         <div className="print-payment-summary"><div>

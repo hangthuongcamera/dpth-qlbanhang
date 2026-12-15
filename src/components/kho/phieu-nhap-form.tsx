@@ -13,6 +13,7 @@ import { luuPhieuNhap } from "@/lib/supabase/kho-actions";
 import type { MatHangKho } from "@/lib/supabase/kho-server";
 import { homNayVN, normalizeKho } from "@/lib/kho-utils";
 import { formatCurrency, formatNumber, parseCurrencyInput } from "@/types/don-hang";
+import { DateInput } from "@/components/ui/date-input";
 
 type Line = { key: string; item: MatHangKho; qty: number; price: number | null };
 
@@ -86,7 +87,7 @@ export function PhieuNhapForm({ items, owner, initial }: { items: MatHangKho[]; 
   return (
     <section className="w-full max-w-5xl space-y-4 md:space-y-5">
       <div className="grid gap-4 rounded-xl border bg-white p-4 md:grid-cols-3">
-        <label className="grid gap-1.5 text-sm font-medium">Ngày nhập<Input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+        <label className="grid gap-1.5 text-sm font-medium">Ngày nhập<DateInput value={date} onChange={(event) => setDate(event.target.value)} /></label>
         <label className="grid gap-1.5 text-sm font-medium">Nhà cung cấp<Input value={supplier} onChange={(event) => setSupplier(event.target.value)} maxLength={255} placeholder="Tên xưởng, cửa hàng..." /></label>
         <label className="grid gap-1.5 text-sm font-medium">Ghi chú<Input value={note} onChange={(event) => setNote(event.target.value)} maxLength={1000} placeholder="Ghi chú phiếu nhập" /></label>
       </div>

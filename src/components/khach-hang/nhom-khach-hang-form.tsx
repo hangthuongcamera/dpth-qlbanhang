@@ -135,7 +135,7 @@ export function NhomKhachHangForm({
               <div className="flex min-w-0 items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="break-words font-medium text-slate-900">{customer.ten_khach_hang}</p>
-                  <p className="mt-1 text-sm text-slate-500">Mã KH: {customer.ma_khach_hang}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{customer.ma_khach_hang}</p>
                 </div>
                 <Button type="button" size="icon-sm" variant="outline" aria-label={`Bỏ khách hàng ${customer.ten_khach_hang} khỏi nhóm`} title="Bỏ khỏi nhóm" disabled={busy} className="shrink-0 border-red-200 text-red-700 hover:bg-red-50" onClick={() => toggleCustomer(customer.id)}><Trash2 className="h-4 w-4" /></Button>
               </div>

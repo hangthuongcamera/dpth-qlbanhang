@@ -19,7 +19,8 @@ function shiftDate(day: string, amount: number) {
 }
 
 function shortDate(day: string) {
-  return new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Bangkok", day: "2-digit", month: "2-digit" }).format(new Date(day + "T12:00:00+07:00"));
+  const [, month, date] = day.slice(0, 10).split("-");
+  return `${date}/${month}`;
 }
 
 

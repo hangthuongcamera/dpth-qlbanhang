@@ -65,7 +65,7 @@ export function TonKhoManager({ items, canKiemKe, canNhapHang }: { items: MatHan
               <div key={item.key} className="rounded-xl border bg-white p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-900">{item.tenSanPham}</p>
+                    <p className="text-base font-semibold text-slate-900">{item.tenSanPham}</p>
                     <p className="mt-0.5 text-xs text-slate-500">{item.sku || item.maSanPham}{item.thuocTinh ? ` · ${item.thuocTinh}` : ""}</p>
                   </div>
                   <div className="text-right"><p className="text-xs text-slate-500">Tồn</p><p className={`text-lg font-semibold ${TonClass(item.ton)}`}>{formatNumber(item.ton)}</p></div>

@@ -5,8 +5,8 @@ import { formatCurrency } from "@/types/don-hang";
 import { useMemo, useState } from "react";
 import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ListPagination } from "@/components/ui/list-pagination";
+import { DateInput } from "@/components/ui/date-input";
 
 export type DebtTransaction = { id: string; ngay_giao_dich: string; created_at: string; ma_tham_chieu: string; loai_giao_dich: string; so_tien: number; ghi_chu: string };
 export type DebtLedgerCustomer = { ma_khach_hang: string; ten_khach_hang: string; so_dien_thoai: string; han_muc_cong_no: number; cong_no_hien_tai: number; han_muc_cong_no_con_lai: number };
@@ -57,8 +57,8 @@ export function CongNoLedger({ customer, transactions }: { customer: DebtLedgerC
     </div>
     <div className="flex flex-col gap-3 rounded-xl border bg-white p-4 md:flex-row md:items-end md:justify-between">
       <div className="grid grid-cols-2 items-end gap-3 md:flex md:flex-wrap">
-        <label className="min-w-0 text-sm text-slate-600">Từ ngày<Input type="date" value={from} max={to} onChange={e=>{setFrom(e.target.value);setPage(1)}} className="mt-1 bg-white"/></label>
-        <label className="min-w-0 text-sm text-slate-600">Đến ngày<Input type="date" value={to} min={from} onChange={e=>{setTo(e.target.value);setPage(1)}} className="mt-1 bg-white"/></label>
+        <label className="min-w-0 text-sm text-slate-600">Từ ngày<DateInput value={from} max={to} onChange={e=>{setFrom(e.target.value);setPage(1)}} className="mt-1 bg-white"/></label>
+        <label className="min-w-0 text-sm text-slate-600">Đến ngày<DateInput value={to} min={from} onChange={e=>{setTo(e.target.value);setPage(1)}} className="mt-1 bg-white"/></label>
         <p className="col-span-2 text-sm md:col-span-1">Dư đầu kỳ: <b>{formatCurrency(opening)}</b><br/>Dư cuối kỳ: <b>{formatCurrency(closing)}</b></p>
       </div>
       <div className="grid grid-cols-2 gap-2 md:flex">

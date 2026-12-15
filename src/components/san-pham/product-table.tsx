@@ -164,7 +164,7 @@ const activeCount = products.filter((product) => product.trang_thai).length;
           <label className="grid min-w-0">
             <span className="sr-only">Trạng thái</span>
             <select value={status} onChange={(event) => router.push(getHref({ page: 1, status: event.target.value, search: searchInput.trim() }))} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
-              <option value="all">Tất cả trạng thái</option>
+              <option value="all">Mọi trạng thái</option>
               <option value="active">Đang kinh doanh</option>
               <option value="inactive">Ngừng kinh doanh</option>
             </select>
@@ -185,8 +185,8 @@ const activeCount = products.filter((product) => product.trang_thai).length;
           return <article key={product.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
             <div className="flex min-w-0 items-start gap-2">
               <div className="min-w-0 flex-1">
-                <Link href={`/danh-sach-san-pham/${product.id}`} className="break-words font-semibold text-slate-900 hover:text-primary hover:underline">{product.ten_san_pham}</Link>
-                <p className="mt-1 break-all text-sm text-slate-500">Mã sản phẩm: {product.ma_san_pham}</p>
+                <Link href={`/danh-sach-san-pham/${product.id}`} className="break-words text-base font-semibold text-slate-900 hover:text-primary hover:underline">{product.ten_san_pham}</Link>
+                <p className="mt-0.5 break-all text-xs text-slate-500">{product.ma_san_pham}</p>
               </div>
               <span className={`shrink-0 app-badge ${product.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                 {product.trang_thai ? "Đang kinh doanh" : "Ngừng kinh doanh"}
@@ -204,7 +204,7 @@ const activeCount = products.filter((product) => product.trang_thai).length;
               {isExpanded && <div className="mt-3 space-y-2">
                 {variants.map((variant) => <Link key={variant.id} href={`/danh-sach-san-pham/${product.id}/bien-the/${variant.id}`} className="block min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-3 hover:bg-slate-100">
                   <p className="break-words text-sm font-medium text-primary">{[product.ten_san_pham, ...Object.entries(variant.thuoc_tinh ?? {}).map(([name, value]) => `${name}: ${value}`)].join(" – ")}</p>
-                  <p className="mt-1 break-all text-xs text-slate-500">SKU: {variant.ma_sku || "—"}{product.quan_ly_ton_kho ? ` · Tồn: ${Number(variant.ton_kho ?? 0).toLocaleString("vi-VN")}` : ""}</p>
+                  <p className="mt-1 break-all text-xs text-slate-500">{variant.ma_sku || "—"}{product.quan_ly_ton_kho ? ` · Tồn: ${Number(variant.ton_kho ?? 0).toLocaleString("vi-VN")}` : ""}</p>
                   <div className="mt-2 flex items-center justify-between gap-3 text-sm"><span className="text-slate-500">Giá bán</span><span className="font-medium text-slate-900">{formatCurrency(Number(variant.gia_ban))}</span></div>
                   <div className="mt-2"><span className={`app-badge ${variant.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-200 text-slate-600"}`}>{variant.trang_thai ? "Đang kinh doanh" : "Ngừng kinh doanh"}</span></div>
                 </Link>)}
@@ -262,7 +262,7 @@ const activeCount = products.filter((product) => product.trang_thai).length;
                           <thead className="bg-slate-100 text-xs font-semibold text-slate-600"><tr><th className="px-3 py-2.5">Tên biến thể / SKU</th><th className="px-3 py-2.5">Giá bán</th><th className="px-3 py-2.5">Trạng thái</th></tr></thead>
                           <tbody className="divide-y divide-slate-200 bg-white">
                             {variants.map((variant) => <tr key={variant.id} tabIndex={0} className="cursor-pointer hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary" onClick={() => router.push(`/danh-sach-san-pham/${product.id}/bien-the/${variant.id}`)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push(`/danh-sach-san-pham/${product.id}/bien-the/${variant.id}`); } }}>
-                              <td className="px-3 py-3"><div className="font-medium text-primary">{[product.ten_san_pham, ...Object.entries(variant.thuoc_tinh ?? {}).map(([name, value]) => `${name}: ${value}`)].join(" – ")}</div><div className="mt-0.5 text-xs text-slate-500">SKU: {variant.ma_sku || "—"}{product.quan_ly_ton_kho ? ` · Tồn: ${Number(variant.ton_kho ?? 0).toLocaleString("vi-VN")}` : ""}</div></td>
+                              <td className="px-3 py-3"><div className="font-medium text-primary">{[product.ten_san_pham, ...Object.entries(variant.thuoc_tinh ?? {}).map(([name, value]) => `${name}: ${value}`)].join(" – ")}</div><div className="mt-0.5 text-xs text-slate-500">{variant.ma_sku || "—"}{product.quan_ly_ton_kho ? ` · Tồn: ${Number(variant.ton_kho ?? 0).toLocaleString("vi-VN")}` : ""}</div></td>
                               <td className="whitespace-nowrap px-3 py-3">{formatCurrency(Number(variant.gia_ban))}</td>
                               <td className="px-3 py-3"><span className={`app-badge ${variant.trang_thai ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{variant.trang_thai ? "Đang kinh doanh" : "Ngừng kinh doanh"}</span></td>
                             </tr>)}

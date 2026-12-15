@@ -9,6 +9,7 @@ import { OrderPrintDialog } from "@/components/don-hang/order-print-dialog";
 import { getTrangThaiBadge, getLoaiDonHangBadge, formatCurrency } from "@/types/don-hang";
 
 import { createClient } from "@/lib/supabase/server";
+import { dateLabel } from "@/lib/kho-utils";
 import { getCurrentUserProfile } from "@/lib/supabase/user-profile";
 import { DEFAULT_CUA_HANG_SETTINGS, type CuaHangSettings } from "@/lib/cua-hang-settings";
 
@@ -126,8 +127,8 @@ export default async function DonHangChiTietPage({ params }: Props) {
           {statusBadge.label}
         </span>
       </div>
-      <div><p className="text-xs text-slate-500">Ngày đặt</p><p className="mt-1 font-medium">{order.ngay_dat}</p></div>
-      <div><p className="text-xs text-slate-500">Hạn giao</p><p className="mt-1 font-medium">{order.han_giao ?? "—"}</p></div>
+      <div><p className="text-xs text-slate-500">Ngày đặt</p><p className="mt-1 font-medium">{dateLabel(order.ngay_dat)}</p></div>
+      <div><p className="text-xs text-slate-500">Hạn giao</p><p className="mt-1 font-medium">{dateLabel(order.han_giao)}</p></div>
       <div className="col-span-2 md:col-span-1"><p className="text-xs text-slate-500">{order.loai_don_hang === "ban_nhanh" ? "Số điện thoại giao hàng" : "Số điện thoại"}</p><p className="mt-1 font-medium">{order.giao_hang ? order.so_dien_thoai_giao_hang || "—" : order.loai_don_hang === "ban_nhanh" ? "—" : customer?.so_dien_thoai ?? "—"}</p></div>
       <div className="col-span-2 lg:col-span-3"><p className="text-xs text-slate-500">Địa chỉ giao hàng</p><p className="mt-1 font-medium">{order.giao_hang ? order.dia_chi_giao_hang || "—" : order.loai_don_hang === "ban_nhanh" ? "Không giao hàng" : order.dia_chi_giao_hang || customer?.dia_chi || "—"}</p></div>
     </section>

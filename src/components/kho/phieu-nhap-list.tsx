@@ -53,7 +53,7 @@ export function PhieuNhapList({ phieu, soLuong, giaTri, tenNguoiLap, totalCount,
       <form onSubmit={(event) => { event.preventDefault(); go({ search: searchInput.trim() }); }} className="grid gap-2 rounded-xl border bg-white p-3 md:grid-cols-[minmax(0,1fr)_200px_auto]">
         <SearchInput value={searchInput} onChange={(event) => setSearchInput(event.target.value)} onClear={() => { setSearchInput(""); go({ search: "" }); }} placeholder="Tìm mã phiếu, nhà cung cấp... (Enter)" aria-label="Tìm phiếu nhập" />
         <select aria-label="Lọc trạng thái phiếu nhập" value={status} onChange={(event) => go({ status: event.target.value })} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
-          <option value="all">Tất cả trạng thái</option>
+          <option value="all">Mọi trạng thái</option>
           <option value="nhap">Nháp</option>
           <option value="da_xac_nhan">Đã xác nhận</option>
           <option value="da_huy">Đã hủy</option>
@@ -71,7 +71,7 @@ export function PhieuNhapList({ phieu, soLuong, giaTri, tenNguoiLap, totalCount,
             {phieu.map((item) => (
               <Link key={item.id} href={`/phieu-nhap/${item.id}`} className="block rounded-xl border bg-white p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div><p className="font-semibold text-primary">{item.ma_phieu_nhap}</p><p className="text-xs text-slate-500">{dateLabel(item.ngay_nhap)}{item.nha_cung_cap ? ` · ${item.nha_cung_cap}` : ""}</p></div>
+                  <div><p className="text-base font-semibold text-primary">{item.ma_phieu_nhap}</p><p className="text-xs text-slate-500">{dateLabel(item.ngay_nhap)}{item.nha_cung_cap ? ` · ${item.nha_cung_cap}` : ""}</p></div>
                   <span className={`app-badge ${trangThaiPhieuNhapClass(item.trang_thai)}`}>{TRANG_THAI_PHIEU_NHAP[item.trang_thai]}</span>
                 </div>
                 <div className="mt-2 flex justify-between text-sm"><span>{formatNumber(soLuong[item.id]?.tongSoLuong ?? 0)} sản phẩm · {soLuong[item.id]?.dong ?? 0} dòng</span>{giaTri && <span className="font-medium">{valueCell(item)}</span>}</div>

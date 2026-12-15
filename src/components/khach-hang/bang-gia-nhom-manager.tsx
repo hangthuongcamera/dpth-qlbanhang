@@ -243,8 +243,8 @@ export function BangGiaNhomManager({ products, groups, selectedGroupId }: { prod
           <div className="flex min-w-0 items-start gap-2">
             {product.coBienThe && <Button type="button" variant="ghost" size="icon-sm" className="mt-0.5 h-10 w-10 shrink-0" aria-expanded={expanded} aria-label={`${expanded ? "Thu gọn" : "Mở rộng"} biến thể ${product.tenSanPham}`} onClick={() => setExpandedProducts((current) => { const next = new Set(current); if (expanded) next.delete(product.id); else next.add(product.id); return next; })}>{expanded ? <ChevronUp /> : <ChevronDown />}</Button>}
             <div className="min-w-0 flex-1">
-              <p className="break-words font-semibold text-slate-900">{product.tenSanPham}</p>
-              <p className="mt-1 text-sm text-slate-500">Mã sản phẩm: {product.maSanPham}{product.coBienThe ? ` · ${product.rows.length} biến thể` : ""}</p>
+              <p className="break-words text-base font-semibold text-slate-900">{product.tenSanPham}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{product.maSanPham}{product.coBienThe ? ` · ${product.rows.length} biến thể` : ""}</p>
             </div>
           </div>
           {!product.coBienThe && <div className="mt-3 border-t border-slate-100 pt-3">
@@ -256,7 +256,7 @@ export function BangGiaNhomManager({ products, groups, selectedGroupId }: { prod
           {product.coBienThe && expanded && <div className="mt-3 space-y-3 border-t border-slate-100 pt-3">
             {product.rows.map((row) => <div key={row.key} className="min-w-0 rounded-lg bg-slate-50 p-3">
               <p className="break-words text-sm font-medium text-slate-900">{row.tenBienThe || "Biến thể"}</p>
-              <p className="mt-1 break-all text-xs text-slate-500">SKU: {row.maSku || "—"}</p>
+              <p className="mt-1 break-all text-xs text-slate-500">{row.maSku || "—"}</p>
               {isDefaultMode ? <label className="mt-3 grid gap-1.5 text-sm text-slate-600">Giá mặc định{editPrice(row)}</label> : <>
                 <p className="mt-3 text-sm text-slate-600">Giá mặc định: <span className="font-medium text-slate-900">{formatCurrency(row.giaMacDinh)}</span></p>
                 <label className="mt-3 grid gap-1.5 text-sm text-slate-600">Giá nhóm{editPrice(row)}</label>

@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { capNhatDonHang } from "@/lib/supabase/don-hang-actions";
 import { notifyOrder, setPendingOrderNotification } from "@/components/don-hang/order-notification-toast";
 import { formatCurrency, formatNumber, parseCurrencyInput } from "@/types/don-hang";
+import { DateInput } from "@/components/ui/date-input";
 
 type Customer = { id: string; nhom_khach_hang_id: string | null };
 type Variant = { id: string; ma_sku: string; thuoc_tinh: Record<string, string>; gia_ban: number };
@@ -165,7 +166,7 @@ export function OrderEditForm({ order, initialLines, customers, products, groups
     <section className="grid gap-4 rounded-xl border bg-white p-4 md:grid-cols-2">
       <label className="grid gap-1.5 text-sm font-medium">Mã đơn hàng<Input value={order.ma_don_hang} readOnly className="bg-slate-50" /></label>
       <label className="grid gap-1.5 text-sm font-medium">Khách hàng<Input value={order.customerLabel} readOnly className="bg-slate-50" aria-label="Khách hàng không thể thay đổi" /></label>
-      {order.loai_don_hang === "dat_hang" && <label className="grid gap-1.5 text-sm font-medium">Hạn giao hàng<Input type="date" min={order.ngay_dat} value={deliveryDate} onChange={(event) => setDeliveryDate(event.target.value)} required /></label>}
+      {order.loai_don_hang === "dat_hang" && <label className="grid gap-1.5 text-sm font-medium">Hạn giao hàng<DateInput min={order.ngay_dat} value={deliveryDate} onChange={(event) => setDeliveryDate(event.target.value)} required /></label>}
       <label className="grid gap-1.5 text-sm font-medium md:col-span-2">Địa chỉ giao hàng<Textarea value={shippingAddress} onChange={(event) => setShippingAddress(event.target.value)} maxLength={500} rows={2} /></label>
       <label className="grid gap-1.5 text-sm font-medium md:col-span-2">Ghi chú<Textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={1000} rows={3} /></label>
     </section>

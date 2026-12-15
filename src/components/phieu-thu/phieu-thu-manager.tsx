@@ -17,6 +17,7 @@ import type { PhanBoPhieuThuInput, PhieuThuInput } from "@/lib/supabase/phieu-th
 import { formatCurrency, formatNumber, parseCurrencyInput } from "@/types/don-hang";
 import { normalizeVietnameseSearch } from "@/lib/search/normalize-vietnamese";
 import { goiYPhieuThu, type ReceiptSearchSuggestion } from "@/lib/supabase/search-suggestions";
+import { DateInput } from "@/components/ui/date-input";
 
 export type ReceiptAllocation = {
   id?: string; phieu_thu_id: string; don_hang_id: string; so_tien: number; ghi_chu?: string | null;
@@ -268,8 +269,8 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
             <button type="button" onClick={() => setShowCustomDateInputs(true)} className={`rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50 ${showCustomDateInputs ? "font-medium text-primary" : "text-slate-700"}`}>Tùy chỉnh</button>
           </div>
           {showCustomDateInputs && <div className="mt-2 grid gap-3 border-t border-slate-100 pt-3 md:grid-cols-2">
-            <label className="grid gap-1.5 text-xs font-medium text-slate-600">Từ ngày<Input className="h-9 w-full px-2 text-sm" type="date" value={fromDate} onChange={(event) => { setFromDate(event.target.value); setPage(1); navigateList(1, { from: event.target.value }, true); }} /></label>
-            <label className="grid gap-1.5 text-xs font-medium text-slate-600">Đến ngày<Input className="h-9 w-full px-2 text-sm" type="date" value={toDate} onChange={(event) => { setToDate(event.target.value); setPage(1); navigateList(1, { to: event.target.value }, true); }} /></label>
+            <label className="grid gap-1.5 text-xs font-medium text-slate-600">Từ ngày<DateInput className="h-9 w-full px-2 text-sm" value={fromDate} onChange={(event) => { setFromDate(event.target.value); setPage(1); navigateList(1, { from: event.target.value }, true); }} /></label>
+            <label className="grid gap-1.5 text-xs font-medium text-slate-600">Đến ngày<DateInput className="h-9 w-full px-2 text-sm" value={toDate} onChange={(event) => { setToDate(event.target.value); setPage(1); navigateList(1, { to: event.target.value }, true); }} /></label>
           </div>}
         </div>}
       </div>
@@ -301,7 +302,7 @@ export function PhieuThuManager({ receipts, customers, orders, totalCount, page:
             <div key={receipt.id} className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-bold text-slate-900">{receipt.ma_phieu_thu}</p>
+                  <p className="text-base font-semibold text-primary">{receipt.ma_phieu_thu}</p>
                   <p className="mt-0.5 text-xs text-slate-500">
                     {dateOnly(receipt.ngay_thu)} · {paymentLabels[receipt.phuong_thuc_thanh_toan] ?? receipt.phuong_thuc_thanh_toan}
                   </p>
@@ -526,7 +527,7 @@ function ReceiptForm({ initial, customers, orders, onClose, onSaved }: {
             </div>}
           </div>
         </div>
-        <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700"><span>Ngày thu</span><Input className="h-10 w-full" type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700"><span>Ngày thu</span><DateInput className="h-10 w-full" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
         <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700"><span>Số tiền thu</span><Input className="h-10 w-full" inputMode="numeric" value={amount} onChange={(event) => setAmount(formatNumber(parseCurrencyInput(event.target.value)))} placeholder="Nhập số tiền" required /></label>
         <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700"><span>Phương thức thanh toán</span><select value={method} onChange={(event) => setMethod(event.target.value)} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">{Object.entries(paymentLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 md:col-span-2"><span>Ghi chú</span><Input className="h-10 w-full" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Nội dung thu tiền" /></label>

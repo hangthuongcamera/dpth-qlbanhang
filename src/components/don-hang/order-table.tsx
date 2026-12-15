@@ -22,7 +22,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/ui/date-input";
+import { dateLabel } from "@/lib/kho-utils";
 import { SearchInput } from "@/components/ui/search-input";
 import { ListPagination } from "@/components/ui/list-pagination";
 import {
@@ -287,11 +288,11 @@ export function OrderTable({
                   <div className="mt-2 grid gap-3 border-t border-slate-100 pt-3 md:grid-cols-2">
                     <label className="grid gap-1.5 text-xs font-medium text-slate-600">
                       Từ ngày
-                      <Input type="date" value={fromDate} onChange={(e) => navigateWithParams(buildParams({ page: 1, fromDate: e.target.value }))} className="h-9 w-full px-2 text-sm" />
+                      <DateInput value={fromDate} onChange={(e) => navigateWithParams(buildParams({ page: 1, fromDate: e.target.value }))} className="h-9 w-full px-2 text-sm" />
                     </label>
                     <label className="grid gap-1.5 text-xs font-medium text-slate-600">
                       Đến ngày
-                      <Input type="date" value={toDate} onChange={(e) => navigateWithParams(buildParams({ page: 1, toDate: e.target.value }))} className="h-9 w-full px-2 text-sm" />
+                      <DateInput value={toDate} onChange={(e) => navigateWithParams(buildParams({ page: 1, toDate: e.target.value }))} className="h-9 w-full px-2 text-sm" />
                     </label>
                   </div>
                 )}
@@ -393,7 +394,7 @@ export function OrderTable({
               {orders.map((order) => {
                 const statusBadge = getTrangThaiBadge(order.trang_thai);
                 const typeBadge = getLoaiDonHangBadge(order.loai_don_hang);
-                const isDebt = order.con_no > 0;
+                const isDebt = order.trang_thai !== "da_huy" && order.con_no > 0;
 
                 return (
                   <TableRow key={order.id} className="hover:bg-slate-50/70 transition-colors">
@@ -428,10 +429,10 @@ export function OrderTable({
                     </TableCell>
 
                     {/* Ngày đặt */}
-                    <TableCell className="whitespace-nowrap text-slate-600">{order.ngay_dat}</TableCell>
+                    <TableCell className="whitespace-nowrap text-slate-600">{dateLabel(order.ngay_dat)}</TableCell>
 
                     {/* Hạn giao */}
-                    <TableCell className="whitespace-nowrap text-slate-600">{order.han_giao ?? "—"}</TableCell>
+                    <TableCell className="whitespace-nowrap text-slate-600">{dateLabel(order.han_giao)}</TableCell>
 
                     {/* Trạng thái */}
                     <TableCell className="whitespace-nowrap">
@@ -458,6 +459,8 @@ export function OrderTable({
                         <span className="font-semibold text-amber-700">
                           {formatCurrency(order.con_no)}
                         </span>
+                      ) : order.trang_thai === "da_huy" ? (
+                        <span className="text-slate-400">—</span>
                       ) : (
                         <span className="text-xs font-medium text-emerald-600">
                           Đủ (0 ₫)
@@ -506,7 +509,7 @@ export function OrderTable({
           {orders.map((order) => {
             const statusBadge = getTrangThaiBadge(order.trang_thai);
             const typeBadge = getLoaiDonHangBadge(order.loai_don_hang);
-            const isDebt = order.con_no > 0;
+            const isDebt = order.trang_thai !== "da_huy" && order.con_no > 0;
 
             return (
               <div key={order.id} className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
@@ -514,7 +517,7 @@ export function OrderTable({
                 <div className="flex items-start justify-between gap-2">
                   <Link
                     href={`/danh-sach-don-hang/${order.id}`}
-                    className="font-bold text-base text-primary hover:underline"
+                    className="text-base font-semibold text-primary hover:underline"
                   >
                     {order.ma_don_hang}
                   </Link>
@@ -542,8 +545,8 @@ export function OrderTable({
                     {order.khach_hang?.so_dien_thoai && <span>SĐT: {order.khach_hang.so_dien_thoai}</span>}
                   </div>
                   <div className="text-xs text-slate-500 mt-1 flex items-center justify-between">
-                    <span>Ngày đặt: {order.ngay_dat}</span>
-                    {order.han_giao && <span>Hạn giao: {order.han_giao}</span>}
+                    <span>Ngày đặt: {dateLabel(order.ngay_dat)}</span>
+                    {order.han_giao && <span>Hạn giao: {dateLabel(order.han_giao)}</span>}
                   </div>
                 </div>
 
@@ -559,8 +562,8 @@ export function OrderTable({
                   </div>
                   <div>
                     <span className="text-slate-500 block">Còn nợ</span>
-                    <strong className={`block mt-0.5 ${isDebt ? "text-amber-700 font-bold" : "text-emerald-600"}`}>
-                      {isDebt ? formatCurrency(order.con_no) : "Đủ (0 ₫)"}
+                    <strong className={`block mt-0.5 ${isDebt ? "text-amber-700 font-bold" : order.trang_thai === "da_huy" ? "text-slate-400" : "text-emerald-600"}`}>
+                      {isDebt ? formatCurrency(order.con_no) : order.trang_thai === "da_huy" ? "—" : "Đủ (0 ₫)"}
                     </strong>
                   </div>
                 </div>

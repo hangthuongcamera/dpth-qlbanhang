@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isOwner } from "@/lib/supabase/user-profile";
 import { redirect } from "next/navigation";
 import { formatCurrency } from "@/types/don-hang";
+import { DateInput } from "@/components/ui/date-input";
 
 type SearchParams = { fromDate?: string; toDate?: string; tab?: string };
 type OrderRow = { id: string; ngay_dat: string; tam_tinh: number | string; giam_gia: number | string; phi_van_chuyen: number | string; tong_tien: number | string; trang_thai: string };
@@ -224,11 +225,11 @@ export default async function BaoCaoPage({ searchParams }: { searchParams: Promi
         <input type="hidden" name="tab" value={currentTab} />
         <label className="grid min-w-0 gap-1 text-sm text-slate-600 font-medium">
           Từ ngày
-          <input type="date" name="fromDate" defaultValue={fromDate} max={toDate} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
+          <DateInput name="fromDate" defaultValue={fromDate} max={toDate} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
         </label>
         <label className="grid min-w-0 gap-1 text-sm text-slate-600 font-medium">
           Đến ngày
-          <input type="date" name="toDate" defaultValue={toDate} min={fromDate} max={today} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
+          <DateInput name="toDate" defaultValue={toDate} min={fromDate} max={today} className="h-10 w-full min-w-0 rounded-[3px] border border-input bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
         </label>
         <button type="submit" className="col-span-2 h-10 w-full rounded-lg bg-primary px-5 font-medium text-primary-foreground transition hover:bg-primary/90 md:col-span-1 md:w-auto">
           Xem báo cáo

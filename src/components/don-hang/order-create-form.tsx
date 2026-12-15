@@ -13,6 +13,7 @@ import { taoDonHang } from "@/lib/supabase/don-hang-actions";
 import { homNayVN } from "@/lib/kho-utils";
 import { notifyOrder, OrderNotificationToast, setPendingOrderNotification } from "@/components/don-hang/order-notification-toast";
 import { formatCurrency, formatNumber, parseCurrencyInput } from "@/types/don-hang";
+import { DateInput } from "@/components/ui/date-input";
 
 type Customer = { id: string; ma_khach_hang: string; ten_khach_hang: string; so_dien_thoai?: string | null; dia_chi?: string | null; nhom_khach_hang_id: string | null; la_khach_le: boolean };
 type Variant = { id: string; ma_sku: string; thuoc_tinh: Record<string, string>; gia_ban: number; ton_kho?: number };
@@ -377,15 +378,14 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
       {pos && <div aria-hidden="true" className="hidden border-t border-slate-200 lg:col-span-2 lg:block" />}
       {orderType === "dat_hang" && <label className="grid gap-1.5 text-sm font-medium">
         <span className="flex items-center gap-1">Ngày đặt <span className="text-red-500">*</span></span>
-        <Input type="date" value={orderDate} onChange={(event) => setOrderDate(event.target.value)} required />
+        <DateInput value={orderDate} onChange={(event) => setOrderDate(event.target.value)} required />
       </label>}
       {orderType === "dat_hang" && (
         <div className="grid gap-1.5 text-sm font-medium">
           <label htmlFor={inputId("delivery-date-input")} className="flex items-center gap-1">Hạn giao <span className="text-red-500">*</span></label>
-          <Input
+          <DateInput
             id={inputId("delivery-date-input")}
             ref={deliveryDateInputRef}
-            type="date"
             value={deliveryDate}
             min={orderDate}
             onChange={(event) => {
