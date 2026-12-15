@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/ui/search-input";
 import { Switch } from "@/components/ui/switch";
 import { taoDonHang } from "@/lib/supabase/don-hang-actions";
+import { homNayVN } from "@/lib/kho-utils";
 import { notifyOrder, OrderNotificationToast, setPendingOrderNotification } from "@/components/don-hang/order-notification-toast";
 import { formatCurrency, formatNumber, parseCurrencyInput } from "@/types/don-hang";
 
@@ -56,7 +57,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
   const [deliveryAddress, setDeliveryAddress] = useState(walkInCustomer?.dia_chi ?? "");
   const [paymentAmountOverride, setPaymentAmountOverride] = useState<number | null>(null);
   const [paymentMethod, setPaymentMethod] = useState("tien_mat");
-  const [orderDate, setOrderDate] = useState(new Date().toISOString().slice(0, 10));
+  const [orderDate, setOrderDate] = useState(homNayVN);
   const [deliveryDate, setDeliveryDate] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
