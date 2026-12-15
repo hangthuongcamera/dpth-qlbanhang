@@ -367,7 +367,7 @@ export function CustomerTable({
             {searchSuggestions.length === 0 && <p className="px-3 py-3 text-sm font-normal text-slate-500">Không tìm thấy khách hàng phù hợp.</p>}
           </div>}
         </label>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 md:contents">
+        <div className="grid grid-cols-2 items-end gap-3 md:contents">
           <Button onClick={() => router.push("/danh-sach-khach-hang/them")} className="order-2 h-10 shrink-0 px-3 md:px-4"><Plus className="mr-1.5 h-4 w-4" /><span className="text-sm">Thêm khách hàng</span></Button>
           <label className="order-1 grid">
           <span className="sr-only">Trạng thái</span>
