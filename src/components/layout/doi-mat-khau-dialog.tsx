@@ -32,8 +32,8 @@ export function DoiMatKhauDialog({ open, onOpenChange }: DoiMatKhauDialogProps) 
     setError("");
     setSuccess("");
 
-    if (matKhauMoi.length < 6) {
-      setError("Mật khẩu mới phải có ít nhất 6 ký tự.");
+    if (matKhauMoi.length < 8) {
+      setError("Mật khẩu mới phải có ít nhất 8 ký tự.");
       return;
     }
 
@@ -96,11 +96,11 @@ export function DoiMatKhauDialog({ open, onOpenChange }: DoiMatKhauDialogProps) 
               <Input
                 id="user-new-pw"
                 type={showPassword ? "text" : "password"}
-                placeholder="Ít nhất 6 ký tự"
+                placeholder="Ít nhất 8 ký tự"
                 value={matKhauMoi}
                 onChange={(e) => setMatKhauMoi(e.target.value)}
                 required
-                minLength={6}
+                minLength={8}
                 autoComplete="new-password"
                 className="pr-10"
               />
@@ -124,7 +124,7 @@ export function DoiMatKhauDialog({ open, onOpenChange }: DoiMatKhauDialogProps) 
               value={xacNhanMatKhau}
               onChange={(e) => setXacNhanMatKhau(e.target.value)}
               required
-              minLength={6}
+              minLength={8}
               autoComplete="new-password"
             />
           </div>

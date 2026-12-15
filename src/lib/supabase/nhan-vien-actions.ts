@@ -55,7 +55,7 @@ export async function themNhanVien(input: {
   if (!validUsername(tenDangNhap)) return { error: "Tên đăng nhập cần 3–32 ký tự, bắt đầu bằng chữ hoặc số; chỉ dùng chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Email không hợp lệ." };
   if (!hoTen || !input.mat_khau) return { error: "Vui lòng điền họ tên, tên đăng nhập và mật khẩu." };
-  if (input.mat_khau.length < 6) return { error: "Mật khẩu phải có ít nhất 6 ký tự." };
+  if (input.mat_khau.length < 8) return { error: "Mật khẩu phải có ít nhất 8 ký tự." };
 
   const admin = getAdminClient();
   const authEmail = email ?? internalLoginEmail();
@@ -148,7 +148,7 @@ export async function capNhatNhanVien(
 
 export async function adminDoiMatKhauNhanVien(userId: string, matKhauMoi: string): Promise<{ error?: string }> {
   if (!(await isOwner())) return { error: "Không có quyền thực hiện." };
-  if (!matKhauMoi || matKhauMoi.length < 6) return { error: "Mật khẩu mới phải có ít nhất 6 ký tự." };
+  if (!matKhauMoi || matKhauMoi.length < 8) return { error: "Mật khẩu mới phải có ít nhất 8 ký tự." };
   const { error } = await getAdminClient().auth.admin.updateUserById(userId, { password: matKhauMoi });
   if (error) return { error: error.message || "Không thể đổi mật khẩu nhân viên." };
   return {};

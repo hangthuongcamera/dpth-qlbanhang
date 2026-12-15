@@ -22,6 +22,19 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // Chưa đăng nhập (hoặc phiên đã hết hạn) → về trang đăng nhập ngay, không render trang nghiệp vụ.
+  const path = request.nextUrl.pathname;
+  const isPublic = path === "/" || path === "/login" || path.startsWith("/login/");
+  if (!data?.claims && !isPublic) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = "";
+    const redirectResponse = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+    return redirectResponse;
+  }
+
   return response;
 }

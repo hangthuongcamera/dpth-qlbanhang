@@ -2,7 +2,6 @@
 
 import { createClient } from "./server";
 import { isOwner } from "./user-profile";
-import { formatCurrency } from "@/types/don-hang";
 
 export type ChiTietDonHangInput = {
   san_pham_id: string;
@@ -217,42 +216,6 @@ export async function xoaDonHang(id: string) {
   // Nếu vi phạm ràng buộc kế toán (đã phát sinh thu tiền)
   if (error.code === "23514") {
     throw new Error(error.message);
-  }
-
-  // Fallback an toàn nếu RPC chưa được chạy trên môi trường remote
-  if (error.code === "PGRST202" || error.code === "42883") {
-    const { data: order, error: orderErr } = await supabase
-      .from("don_hang")
-      .select("id, ma_don_hang")
-      .eq("id", id)
-      .maybeSingle();
-    if (orderErr || !order) throw new Error("Không tìm thấy đơn hàng cần xóa.");
-
-    const { data: allocations, error: allocErr } = await supabase
-      .from("phieu_thu_phan_bo")
-      .select("so_tien, phieu_thu!inner(trang_thai)")
-      .eq("don_hang_id", id)
-      .eq("phieu_thu.trang_thai", "da_xac_nhan");
-
-    if (allocErr) throw new Error("Không thể kiểm tra lịch sử thanh toán của đơn hàng.");
-
-    const totalPaid = (allocations ?? []).reduce((sum, item) => sum + Number(item.so_tien || 0), 0);
-    if (totalPaid > 0) {
-      throw new Error(
-        `Đơn hàng ${order.ma_don_hang} đã phát sinh thu tiền (${formatCurrency(totalPaid)}). Để bảo toàn sổ quỹ kế toán, vui lòng chuyển trạng thái đơn sang "Đã hủy" thay vì xóa.`
-      );
-    }
-
-    await supabase.from("phieu_thu_phan_bo").delete().eq("don_hang_id", id);
-    await supabase.from("giao_dich_cong_no").delete().eq("don_hang_id", id);
-    const { error: itemsErr } = await supabase.from("don_hang_chi_tiet").delete().eq("don_hang_id", id);
-    if (itemsErr) throw new Error(`Không thể xóa chi tiết đơn hàng: ${itemsErr.message}`);
-
-    const { error: delErr } = await supabase.from("don_hang").delete().eq("id", id);
-
-    if (delErr) throw new Error(`Không thể xóa đơn hàng: ${delErr.message}`);
-
-    return { success: true, message: `Đã xóa đơn hàng ${order.ma_don_hang} thành công.` };
   }
 
   throw new Error(error.message || "Không thể xóa đơn hàng.");
