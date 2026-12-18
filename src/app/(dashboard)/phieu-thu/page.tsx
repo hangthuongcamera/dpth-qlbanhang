@@ -8,20 +8,27 @@ const PAGE_SIZE = 10;
 
 type PageProps = { searchParams: Promise<{ page?: string; search?: string; from?: string; to?: string; status?: string; method?: string }> };
 
+function ngayKeTiep(day: string) {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
 export default async function PhieuThuPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const parsedPage = Number(params.page ?? "1");
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
   const search = params.search?.trim() ?? "";
-  const fromDate = params.from ?? "";
-  const toDate = params.to ?? "";
+  const fromDate = /^\d{4}-\d{2}-\d{2}$/.test(params.from ?? "") ? params.from! : "";
+  const toDate = /^\d{4}-\d{2}-\d{2}$/.test(params.to ?? "") ? params.to! : "";
   const status = ["nhap", "da_xac_nhan", "da_huy"].includes(params.status ?? "") ? params.status! : "all";
   const method = ["tien_mat", "chuyen_khoan", "the", "vi_dien_tu", "khac"].includes(params.method ?? "") ? params.method! : "all";
   const supabase = await createClient();
   let receiptQuery = supabase.from("v_phieu_thu_tim_kiem").select("*", { count: "exact" });
   if (search) receiptQuery = receiptQuery.ilike("tu_khoa_khong_dau", `%${normalizeVietnameseSearch(search).replace(/[\\%_,]/g, "\\$&")}%`);
-  if (fromDate) receiptQuery = receiptQuery.gte("ngay_thu", fromDate);
-  if (toDate) receiptQuery = receiptQuery.lte("ngay_thu", toDate);
+  // ngay_thu là timestamptz: lọc theo ngày giờ Việt Nam (UTC+7).
+  if (fromDate) receiptQuery = receiptQuery.gte("ngay_thu", `${fromDate}T00:00:00+07:00`);
+  if (toDate) receiptQuery = receiptQuery.lt("ngay_thu", `${ngayKeTiep(toDate)}T00:00:00+07:00`);
   if (status !== "all") receiptQuery = receiptQuery.eq("trang_thai", status);
   if (method !== "all") receiptQuery = receiptQuery.eq("phuong_thuc_thanh_toan", method);
   const [receiptResult, customerResult, orderResult, allocationResult, receiptStatusResult] = await Promise.all([

@@ -44,7 +44,8 @@ function today() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
-function dateOnly(value: string) { return value ? new Date(value).toLocaleDateString("vi-VN") : "—"; }
+function dateOnly(value: string) { return value ? new Date(value).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "—"; }
+function ngayThuVN(value: string) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value)); }
 function statusClass(status: string) {
   return status === "da_xac_nhan" ? "bg-emerald-50 text-emerald-700" : status === "da_huy" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700";
 }
@@ -426,7 +427,7 @@ function ReceiptForm({ initial, customers, orders, onClose, onSaved }: {
     return selected ? `${selected.ma_khach_hang} · ${selected.ten_khach_hang}` : "";
   });
   const [customerSearchOpen, setCustomerSearchOpen] = useState(false);
-  const [date, setDate] = useState(initial?.ngay_thu.slice(0, 10) ?? today());
+  const [date, setDate] = useState(initial?.ngay_thu ? ngayThuVN(initial.ngay_thu) : today());
   const [amount, setAmount] = useState(initial ? formatNumber(Number(initial.tong_tien)) : "");
   const [method, setMethod] = useState(initial?.phuong_thuc_thanh_toan ?? "tien_mat");
   const [account] = useState(initial?.tai_khoan_nhan ?? "");

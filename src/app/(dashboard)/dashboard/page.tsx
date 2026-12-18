@@ -33,7 +33,7 @@ export default async function DashboardPage() {
   const firstDay = shiftDate(today, -6);
   const [ordersResult, receiptsResult, debtResult, recentResult] = await Promise.all([
     supabase.from("don_hang").select("id, ma_don_hang, khach_hang_id, ngay_dat, tong_tien").gte("ngay_dat", firstDay).lt("ngay_dat", tomorrow).neq("trang_thai", "da_huy").order("ngay_dat").order("id"),
-    supabase.from("phieu_thu").select("tong_tien").eq("trang_thai", "da_xac_nhan").gte("ngay_thu", today).lt("ngay_thu", tomorrow).order("id"),
+    supabase.from("phieu_thu").select("tong_tien").eq("trang_thai", "da_xac_nhan").gte("ngay_thu", `${today}T00:00:00+07:00`).lt("ngay_thu", `${tomorrow}T00:00:00+07:00`).order("id"),
     supabase.from("v_cong_no_khach_hang").select("khach_hang_id, cong_no_hien_tai").gt("cong_no_hien_tai", 0).order("khach_hang_id"),
     supabase.from("don_hang").select("id, ma_don_hang, khach_hang_id, ngay_dat, tong_tien").order("created_at", { ascending: false }).limit(10),
   ]);
@@ -64,7 +64,7 @@ export default async function DashboardPage() {
   }
   const receiptRows = [...(receiptsResult.data ?? [])];
   for (let offset = 1000; (receiptsResult.data?.length ?? 0) === 1000; offset += 1000) {
-    const page = await supabase.from("phieu_thu").select("tong_tien").eq("trang_thai", "da_xac_nhan").gte("ngay_thu", today).lt("ngay_thu", tomorrow).order("id").range(offset, offset + 999);
+    const page = await supabase.from("phieu_thu").select("tong_tien").eq("trang_thai", "da_xac_nhan").gte("ngay_thu", `${today}T00:00:00+07:00`).lt("ngay_thu", `${tomorrow}T00:00:00+07:00`).order("id").range(offset, offset + 999);
     if (page.error) throw new Error("Không thể tải đủ phiếu thu trong ngày.");
     receiptRows.push(...(page.data ?? []));
     if ((page.data?.length ?? 0) < 1000) break;

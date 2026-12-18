@@ -645,6 +645,7 @@ export function OrderCreateForm({ customers, products, groups, prices, orderType
           type="text"
           inputMode="numeric"
           value={formatNumber(paymentAmount)}
+          onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => {
             setPaymentAmountOverride(parseCurrencyInput(event.target.value));
             if (fieldErrors.paymentAmount) setFieldErrors((current) => ({ ...current, paymentAmount: "" }));

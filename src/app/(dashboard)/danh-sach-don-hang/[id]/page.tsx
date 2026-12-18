@@ -241,7 +241,7 @@ export default async function DonHangChiTietPage({ params }: Props) {
                 const receipt = receiptMap.get(row.phieu_thu_id);
                 return (
                   <tr key={row.phieu_thu_id}>
-                    <td className="px-4 py-3">{receipt?.ngay_thu ? new Date(receipt.ngay_thu).toLocaleString("vi-VN") : "—"}</td>
+                    <td className="px-4 py-3">{receipt?.ngay_thu ? new Date(receipt.ngay_thu).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "—"}</td>
                     <td className="px-4 py-3">{paymentMethodLabels[receipt?.phuong_thuc_thanh_toan ?? ""] ?? "—"}</td>
                     <td className="px-4 py-3 text-right">{formatCurrency(Number(row.so_tien))}</td>
                   </tr>
@@ -259,7 +259,7 @@ export default async function DonHangChiTietPage({ params }: Props) {
               <div key={row.phieu_thu_id} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between text-xs">
                 <div>
                   <div className="font-medium text-slate-900">{paymentMethodLabels[receipt?.phuong_thuc_thanh_toan ?? ""] ?? "Thanh toán"}</div>
-                  <div className="text-slate-500 mt-0.5">{receipt?.ngay_thu ? new Date(receipt.ngay_thu).toLocaleString("vi-VN") : "—"}</div>
+                  <div className="text-slate-500 mt-0.5">{receipt?.ngay_thu ? new Date(receipt.ngay_thu).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "—"}</div>
                 </div>
                 <div className="text-right font-semibold text-emerald-600 text-sm">
                   +{formatCurrency(Number(row.so_tien))}

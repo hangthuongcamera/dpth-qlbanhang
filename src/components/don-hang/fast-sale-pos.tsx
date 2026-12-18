@@ -24,6 +24,11 @@ function newTab(id: number): SaleTab {
   return { id, title: `Khách lẻ ${id}`, dirty: false };
 }
 
+/** Tab khách lẻ đánh số theo vị trí hiện tại (1, 2, 3…), không theo số thứ tự đã tạo. */
+function tabLabel(tab: SaleTab, index: number) {
+  return /^Khách lẻ \d+$/.test(tab.title) ? `Khách lẻ ${index + 1}` : tab.title;
+}
+
 function FastSaleTabPanel({ tab, activeId, customers, products, groups, prices, tabsHeader, onCustomerChange, onDirtyChange, onComplete }: {
   tab: SaleTab;
   activeId: number;
@@ -120,12 +125,12 @@ export function FastSalePos({ customers, products, groups, prices }: { customers
   }
 
   const tabsHeader = <div role="tablist" aria-label="Các đơn bán nhanh" className="flex h-full min-w-0 flex-1 items-stretch gap-2 overflow-x-auto">
-    {tabs.map((tab) => (
+    {tabs.map((tab, index) => (
       <div key={tab.id} role="presentation" className={`flex shrink-0 items-center border ${activeId === tab.id ? "h-full overflow-hidden rounded-none border-white bg-white text-slate-800" : "self-center rounded-lg border-white/30 bg-white/10 text-primary-foreground"}`}>
         <button type="button" id={`pos-tab-${tab.id}`} role="tab" aria-selected={activeId === tab.id} aria-controls={`pos-panel-${tab.id}`} onClick={() => setActiveId(tab.id)} className="max-w-36 truncate px-2.5 py-2 text-sm font-medium md:max-w-52 md:px-3">
-          {tab.title}
+          {tabLabel(tab, index)}
         </button>
-        <button type="button" onClick={() => closeTab(tab.id)} aria-label={`Đóng đơn ${tab.title}`} className={`mr-1 inline-flex h-10 w-10 items-center justify-center rounded-md transition lg:h-8 lg:w-8 ${activeId === tab.id ? "text-slate-400 hover:bg-slate-100 hover:text-slate-700" : "text-primary-foreground/70 hover:bg-white/15 hover:text-primary-foreground"}`}>
+        <button type="button" onClick={() => closeTab(tab.id)} aria-label={`Đóng đơn ${tabLabel(tab, index)}`} className={`mr-1 inline-flex h-10 w-10 items-center justify-center rounded-md transition lg:h-8 lg:w-8 ${activeId === tab.id ? "text-slate-400 hover:bg-slate-100 hover:text-slate-700" : "text-primary-foreground/70 hover:bg-white/15 hover:text-primary-foreground"}`}>
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -145,7 +150,7 @@ export function FastSalePos({ customers, products, groups, prices }: { customers
       <Dialog open={Boolean(tabToClose)} onOpenChange={(open) => { if (!open) setTabToClose(null); }}>
         <DialogContent className="md:max-w-md">
           <DialogHeader>
-            <DialogTitle>Đóng đơn {tabToClose?.title}?</DialogTitle>
+            <DialogTitle>Đóng đơn {tabToClose ? tabLabel(tabToClose, tabs.findIndex((item) => item.id === tabToClose.id)) : ""}?</DialogTitle>
             <DialogDescription>
               Đơn này đang có thông tin chưa thanh toán. Bạn có chắc muốn đóng và bỏ đơn này không?
             </DialogDescription>

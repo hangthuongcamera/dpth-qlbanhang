@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getSanPhamById } from "@/lib/supabase/san-pham-server";
 import { getCurrentUserProfile } from "@/lib/supabase/user-profile";
 import { formatCurrency } from "@/types/don-hang";
+import { soKhoHref } from "@/lib/kho-utils";
 
 type PageProps = { params: Promise<{ id: string; variantId: string }> };
 
@@ -34,6 +35,7 @@ export default async function ChiTietBienThePage({ params }: PageProps) {
           <div><dt className="text-sm text-slate-500">Sản phẩm cha</dt><dd className="mt-1"><Link href={`/danh-sach-san-pham/${product.id}`} className="text-primary hover:underline">{product.ten_san_pham} · {product.ma_san_pham}</Link></dd></div>
           {!isStaff && <div><dt className="text-sm text-slate-500">Giá nhập</dt><dd className="mt-1">{formatCurrency(Number(variant.gia_nhap))}</dd></div>}
           <div><dt className="text-sm text-slate-500">Giá bán</dt><dd className="mt-1">{formatCurrency(Number(variant.gia_ban))}</dd></div>
+          {product.quan_ly_ton_kho && <div><dt className="text-sm text-slate-500">Tồn kho</dt><dd className="mt-1 font-medium">{Number(variant.ton_kho ?? 0).toLocaleString("vi-VN")} {product.don_vi_tinh} · <Link href={soKhoHref({ sanPhamId: product.id, bienTheId: variant.id })} className="text-primary hover:underline">Xem sổ kho</Link></dd></div>}
           <div><dt className="text-sm text-slate-500">Trạng thái biến thể</dt><dd className="mt-1">{variant.trang_thai ? "Đang kinh doanh" : "Ngừng kinh doanh"}</dd></div>
           <div><dt className="text-sm text-slate-500">Trạng thái sản phẩm</dt><dd className="mt-1">{product.trang_thai ? "Đang kinh doanh" : "Ngừng kinh doanh"}</dd></div>
         </dl>
